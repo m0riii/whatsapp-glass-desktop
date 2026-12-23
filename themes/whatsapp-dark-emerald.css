@@ -1,19 +1,52 @@
-/* WhatsApp Web — Emerald Glass Dark Theme (Matches jacobism.loc.cc!) */
-:root {
+/* WhatsApp Web — Emerald Glass Dark Theme (2026 WDS + Legacy Full Override) */
+:root,
+:root.dark,
+html,
+html[data-wg-theme="dark"],
+body,
+body.dark,
+[data-theme="dark"],
+[data-theme="light"] {
+  color-scheme: dark !important;
   --wg-font: "VazirmatnGlass", "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
+  /* 2025/2026 WhatsApp Web WDS Design System Tokens */
+  --WDS-surface-default: #05130e !important;
+  --WDS-surface-elevated-default: #071b14 !important;
+  --WDS-surface-elevated-wash-inset: #04100c !important;
+  --WDS-surface-emphasized: #09251b !important;
+  --WDS-surface-highlight: rgba(16, 185, 129, 0.14) !important;
+  --WDS-surface-pressed: rgba(16, 185, 129, 0.22) !important;
+  --WDS-content-default: #ecfdf5 !important;
+  --WDS-content-deemphasized: #8fb8a8 !important;
+  --WDS-content-action-default: #34d399 !important;
+  --WDS-content-action-emphasized: #10b981 !important;
+  --WDS-accent: #10b981 !important;
+  --WDS-accent-emphasized: #34d399 !important;
+  --WDS-persistent-activity-indicator: #10b981 !important;
+  --WDS-systems-bubble-surface-incoming: rgba(9, 34, 25, 0.84) !important;
+  --WDS-systems-bubble-surface-outgoing: #047857 !important;
+  --WDS-systems-bubble-surface-system: rgba(6, 44, 32, 0.90) !important;
+  --WDS-systems-bubble-content-incoming: #ecfdf5 !important;
+  --WDS-systems-bubble-content-outgoing: #ecfdf5 !important;
+  --WDS-lines-divider: rgba(52, 211, 153, 0.14) !important;
+
+  /* Legacy WhatsApp Web Tokens */
   --app-background: #030a08 !important;
-  --background-default: rgba(6, 21, 16, 0.84) !important;
+  --background-default: #05130e !important;
   --background-default-hover: rgba(16, 185, 129, 0.12) !important;
   --background-default-active: rgba(16, 185, 129, 0.20) !important;
-  --panel-header-background: rgba(5, 19, 15, 0.86) !important;
-  --conversation-panel-background: #030c09 !important;
-  --incoming-background: rgba(9, 31, 24, 0.72) !important;
-  --outgoing-background: rgba(6, 78, 59, 0.78) !important;
-  --outgoing-background-deeper: rgba(5, 62, 47, 0.88) !important;
+  --panel-header-background: rgba(5, 19, 14, 0.94) !important;
+  --panel-background: #05130e !important;
+  --panel-background-deeper: #030c09 !important;
+  --conversation-panel-background: #030d09 !important;
+  --chat-background: #030d09 !important;
+  --incoming-background: rgba(9, 34, 25, 0.82) !important;
+  --outgoing-background: rgba(6, 95, 70, 0.88) !important;
+  --outgoing-background-deeper: rgba(5, 78, 59, 0.94) !important;
   --primary: #ecfdf5 !important;
   --primary-strong: #ecfdf5 !important;
-  --secondary: #93b5a7 !important;
+  --secondary: #8fb8a8 !important;
   --teal: #10b981 !important;
   --teal-lighter: #34d399 !important;
   --unread-marker-background: #10b981 !important;
@@ -23,32 +56,69 @@
   --badge-pending: #34d399 !important;
   --icon-ack: #34d399 !important;
   --link: #34d399 !important;
-  --compose-input-background: rgba(9, 30, 23, 0.86) !important;
-  --rich-text-panel-background: rgba(5, 19, 15, 0.88) !important;
-  --search-input-container-background: rgba(9, 28, 22, 0.86) !important;
+  --compose-input-background: rgba(9, 30, 23, 0.92) !important;
+  --rich-text-panel-background: rgba(5, 19, 14, 0.94) !important;
+  --search-input-container-background: rgba(9, 28, 22, 0.92) !important;
   --border-list: rgba(52, 211, 153, 0.14) !important;
+  --navbar-background: #04100c !important;
 }
 
-body, button, input, textarea, [contenteditable] {
+html, body, #app, button, input, textarea, [contenteditable] {
   font-family: var(--wg-font) !important;
 }
 
-body {
+html,
+body,
+#app,
+.app-wrapper-web,
+.two {
   background: linear-gradient(135deg, #020806 0%, #051812 50%, #020a07 100%) !important;
   color: #ecfdf5 !important;
 }
 
+header,
+#side,
+#pane-side,
+[data-testid="chat-list"],
+[aria-label="Chat list"] {
+  background: rgba(5, 19, 14, 0.92) !important;
+  border-color: rgba(52, 211, 153, 0.12) !important;
+}
+
+#main,
+[data-testid="conversation-panel-wrapper"],
+[data-testid="conversation-panel-body"] {
+  background: linear-gradient(160deg, #03100b 0%, #04150f 55%, #020b08 100%) !important;
+}
+
+#main header,
+#main footer,
+[data-testid="conversation-header"],
+[data-testid="compose-box"],
+footer {
+  background: rgba(5, 20, 15, 0.92) !important;
+  backdrop-filter: blur(18px) saturate(150%) !important;
+  border-color: rgba(52, 211, 153, 0.12) !important;
+}
+
+[data-asset-chat-background-dark="true"] {
+  opacity: 0.16 !important;
+  filter: hue-rotate(15deg) saturate(1.6) !important;
+}
+
 /* Glassy emerald chat bubbles */
-.message-in > div > div {
-  background: rgba(9, 31, 24, 0.56) !important;
+.message-in > div > div,
+[data-testid="msg-container"].message-in {
+  background: rgba(9, 34, 25, 0.72) !important;
   backdrop-filter: blur(18px) saturate(150%) !important;
   border: 1px solid rgba(110, 231, 183, 0.18) !important;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32) !important;
   border-radius: 16px !important;
 }
 
-.message-out > div > div {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.72), rgba(5, 150, 105, 0.68)) !important;
+.message-out > div > div,
+[data-testid="msg-container"].message-out {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.80), rgba(5, 150, 105, 0.76)) !important;
   backdrop-filter: blur(18px) saturate(150%) !important;
   border: 1px solid rgba(167, 243, 208, 0.28) !important;
   box-shadow: 0 10px 26px rgba(16, 185, 129, 0.24) !important;

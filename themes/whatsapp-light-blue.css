@@ -1,80 +1,221 @@
-/* WhatsApp Web — Sky-White & Royal Blue CleanMyMac Theme (ZERO Green!) */
-:root {
+/* WhatsApp Web — Sky-White & Royal Blue Glass Theme (2026 WDS + Legacy Full Override) */
+:root,
+:root.dark,
+html,
+html[data-wg-theme="light"],
+body,
+body.dark,
+[data-theme="dark"],
+[data-theme="light"] {
+  color-scheme: light !important;
   --wg-font: "VazirmatnGlass", "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --wg-bg: #eaf2fd;
-  --wg-panel: rgba(255, 255, 255, 0.72);
-  --wg-accent: #2563eb;
-  --wg-accent-2: #0ea5e9;
-  --wg-ink: #0f172a;
-  --wg-muted: #475569;
 
-  /* Override WhatsApp Web CSS variables */
+  /* 2025/2026 WhatsApp Web WDS Design System Tokens */
+  --WDS-surface-default: #f3f8ff !important;
+  --WDS-surface-elevated-default: #ffffff !important;
+  --WDS-surface-elevated-wash-inset: #e8f1fe !important;
+  --WDS-surface-emphasized: #e3eeff !important;
+  --WDS-surface-highlight: rgba(37, 99, 235, 0.10) !important;
+  --WDS-surface-pressed: rgba(37, 99, 235, 0.16) !important;
+  --WDS-content-default: #0f172a !important;
+  --WDS-content-deemphasized: #475569 !important;
+  --WDS-content-action-default: #2563eb !important;
+  --WDS-content-action-emphasized: #1d4ed8 !important;
+  --WDS-accent: #2563eb !important;
+  --WDS-accent-emphasized: #1d4ed8 !important;
+  --WDS-persistent-activity-indicator: #2563eb !important;
+  --WDS-systems-bubble-surface-incoming: rgba(255, 255, 255, 0.90) !important;
+  --WDS-systems-bubble-surface-outgoing: #2563eb !important;
+  --WDS-systems-bubble-surface-system: rgba(219, 234, 254, 0.85) !important;
+  --WDS-systems-bubble-content-incoming: #0f172a !important;
+  --WDS-systems-bubble-content-outgoing: #ffffff !important;
+  --WDS-lines-divider: rgba(37, 99, 235, 0.12) !important;
+  --WDS-persistent-always-branded: #2563eb !important;
+
+  /* Legacy WhatsApp Web Tokens */
   --app-background: #eaf2fd !important;
-  --background-default: rgba(255, 255, 255, 0.78) !important;
+  --app-background-stripe: #2563eb !important;
+  --background-default: #f3f8ff !important;
   --background-default-hover: rgba(37, 99, 235, 0.08) !important;
   --background-default-active: rgba(37, 99, 235, 0.14) !important;
-  --panel-header-background: rgba(244, 248, 255, 0.78) !important;
+  --panel-header-background: rgba(244, 248, 255, 0.94) !important;
+  --panel-background: #f0f6ff !important;
+  --panel-background-colored: #2563eb !important;
+  --panel-background-deeper: #e4eefc !important;
   --conversation-panel-background: #e6f0fc !important;
-  --incoming-background: rgba(255, 255, 255, 0.86) !important;
-  --outgoing-background: #dbeafe !important;
-  --outgoing-background-deeper: #bfdbfe !important;
+  --conversation-panel-border: rgba(37, 99, 235, 0.12) !important;
+  --chat-background: #e6f0fc !important;
+  --incoming-background: rgba(255, 255, 255, 0.92) !important;
+  --incoming-background-deeper: #e0ecff !important;
+  --outgoing-background: #2563eb !important;
+  --outgoing-background-deeper: #1d4ed8 !important;
   --primary: #0f172a !important;
   --primary-strong: #0f172a !important;
+  --primary-stronger: #020617 !important;
   --secondary: #475569 !important;
+  --secondary-lighter: #64748b !important;
+  --bubble-meta: rgba(255, 255, 255, 0.82) !important;
   --teal: #2563eb !important;
   --teal-lighter: #0ea5e9 !important;
+  --teal-hover: #1d4ed8 !important;
   --unread-marker-background: #2563eb !important;
+  --unread-marker-text: #ffffff !important;
   --unread-timestamp: #2563eb !important;
   --button-primary-background: #2563eb !important;
   --button-primary-background-hover: #1d4ed8 !important;
+  --button-primary: #ffffff !important;
+  --button-secondary: #2563eb !important;
+  --button-round-background: #2563eb !important;
   --badge-pending: #0ea5e9 !important;
+  --icon: #334155 !important;
   --icon-ack: #2563eb !important;
+  --icon-high-emphasis: #0f172a !important;
+  --icon-lighter: #64748b !important;
+  --icon-fixed: #2563eb !important;
   --link: #2563eb !important;
-  --compose-input-background: rgba(255, 255, 255, 0.92) !important;
-  --rich-text-panel-background: rgba(244, 248, 255, 0.84) !important;
-  --search-input-container-background: rgba(241, 246, 253, 0.9) !important;
+  --compose-input-background: rgba(255, 255, 255, 0.96) !important;
+  --compose-input-border: rgba(37, 99, 235, 0.16) !important;
+  --rich-text-panel-background: rgba(240, 246, 255, 0.94) !important;
+  --search-input-container-background: #e6effb !important;
+  --search-input-background: #ffffff !important;
   --border-list: rgba(37, 99, 235, 0.10) !important;
+  --border-panel: rgba(37, 99, 235, 0.12) !important;
+  --border-strong: rgba(37, 99, 235, 0.16) !important;
+  --startup-background: #eaf2fd !important;
+  --butterbar-default-background: #dbeafe !important;
+  --system-message-background: rgba(219, 234, 254, 0.92) !important;
+  --system-message-text: #1e3a8a !important;
+  --checkbox-background: #2563eb !important;
+  --filters-item-active-background: #dbeafe !important;
+  --filters-item-active-color: #1d4ed8 !important;
+  --filters-item-background: rgba(255, 255, 255, 0.72) !important;
+  --filters-item-color: #334155 !important;
+  --navbar-background: #e8f1fe !important;
 }
 
-body, button, input, textarea, [contenteditable] {
+/* Global Vazirmatn font */
+html, body, #app, button, input, textarea, [contenteditable] {
   font-family: var(--wg-font) !important;
 }
 
-body {
-  background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 45%, #dbeafe 100%) !important;
-  color: var(--wg-ink) !important;
+/* Force light sky-blue glass canvas across all major structural panels */
+html,
+body,
+#app,
+.app-wrapper-web,
+.two {
+  background: linear-gradient(135deg, #e0edff 0%, #f4f8ff 48%, #dbeafe 100%) !important;
+  color: #0f172a !important;
 }
 
-/* Remove default green top stripe */
-body::before,
-#app > div > span::before {
-  background: linear-gradient(90deg, #2563eb, #0ea5e9) !important;
+/* Left icon rail & chat list panel */
+header,
+#side,
+#pane-side,
+[data-testid="chat-list"],
+[aria-label="Chat list"],
+[data-tab="3"] {
+  background: rgba(245, 249, 255, 0.92) !important;
+  color: #0f172a !important;
+  border-color: rgba(37, 99, 235, 0.12) !important;
+}
+
+/* Main conversation area */
+#main,
+[data-testid="conversation-panel-wrapper"],
+[data-testid="conversation-panel-body"] {
+  background: linear-gradient(160deg, #edf4ff 0%, #e1edfd 55%, #eef5ff 100%) !important;
+  color: #0f172a !important;
+}
+
+/* Tone down the dark doodle wallpaper inside light mode */
+[data-asset-chat-background-dark="true"],
+[data-asset-chat-background-light="true"] {
+  opacity: 0.18 !important;
+  filter: sepia(0.2) hue-rotate(185deg) saturate(1.4) !important;
+}
+
+/* Top conversation header & bottom composer bar */
+#main header,
+#main footer,
+[data-testid="conversation-header"],
+[data-testid="compose-box"],
+footer {
+  background: rgba(247, 250, 255, 0.92) !important;
+  backdrop-filter: blur(18px) saturate(150%) !important;
+  border-color: rgba(37, 99, 235, 0.12) !important;
+  color: #0f172a !important;
+}
+
+/* Ensure crisp dark text inside chat list & headers */
+#side span,
+#pane-side span,
+#main header span,
+[data-testid="cell-frame-title"] span,
+[data-testid="cell-frame-secondary"] span {
+  color: #0f172a !important;
+}
+
+/* Chat row hover & active */
+[role="listitem"] > div > div:hover,
+[data-testid="cell-frame-container"]:hover {
+  background: rgba(37, 99, 235, 0.08) !important;
+  border-radius: 12px !important;
+}
+
+[aria-selected="true"] > div,
+[aria-selected="true"] [data-testid="cell-frame-container"] {
+  background: rgba(37, 99, 235, 0.14) !important;
+  border-radius: 12px !important;
 }
 
 /* Glassy chat bubbles */
-.message-in > div > div {
-  background: rgba(255, 255, 255, 0.62) !important;
+.message-in > div > div,
+[data-testid="msg-container"].message-in {
+  background: rgba(255, 255, 255, 0.88) !important;
   backdrop-filter: blur(18px) saturate(150%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.78) !important;
-  box-shadow: 0 8px 22px rgba(30, 58, 138, 0.08) !important;
+  border: 1px solid rgba(37, 99, 235, 0.12) !important;
+  box-shadow: 0 6px 18px rgba(30, 58, 138, 0.08) !important;
   border-radius: 16px !important;
+  color: #0f172a !important;
 }
 
-.message-out > div > div {
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.88), rgba(14, 165, 233, 0.84)) !important;
-  backdrop-filter: blur(18px) saturate(150%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.34) !important;
-  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.22) !important;
+.message-in span,
+.message-in .selectable-text {
+  color: #0f172a !important;
+}
+
+.message-out > div > div,
+[data-testid="msg-container"].message-out {
+  background: linear-gradient(135deg, #2563eb, #0ea5e9) !important;
+  border: 1px solid rgba(255, 255, 255, 0.30) !important;
+  box-shadow: 0 8px 22px rgba(37, 99, 235, 0.22) !important;
   border-radius: 16px !important;
   color: #ffffff !important;
 }
 
 .message-out .selectable-text,
-.message-out span[dir] {
+.message-out span[dir],
+.message-out span {
   color: #ffffff !important;
 }
 
-/* Hide green message tails for cleaner Mac rounded bubbles */
+/* System info banners & date chips */
+[data-testid="msg-meta"],
+[role="button"] {
+  transition: background 0.18s ease, color 0.18s ease !important;
+}
+
+/* Search bar & composer input */
+div[role="textbox"],
+[data-testid="chat-list-search"] {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid rgba(37, 99, 235, 0.14) !important;
+  border-radius: 14px !important;
+}
+
+/* Hide message tails for rounded Mac bubbles */
 span[data-icon="tail-in"],
 span[data-icon="tail-out"] {
   display: none !important;
@@ -83,7 +224,7 @@ span[data-icon="tail-out"] {
 /* Thin Mac-style scrollbars */
 ::-webkit-scrollbar { width: 6px !important; height: 6px !important; }
 ::-webkit-scrollbar-thumb {
-  background: rgba(37, 99, 235, 0.22) !important;
+  background: rgba(37, 99, 235, 0.24) !important;
   border-radius: 999px !important;
 }
 ::-webkit-scrollbar-track { background: transparent !important; }
