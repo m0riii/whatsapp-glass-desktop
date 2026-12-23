@@ -1,6 +1,20 @@
-# WhatsApp Glass Desktop (CleanMyMac Style)
+# WhatsApp Glass Desktop
+
+<p align="center">
+  <img src="assets/icon.png" width="96" alt="WhatsApp Glass Icon" />
+</p>
 
 نسخه دسکتاپ ویندوزی اختصاصی برای **WhatsApp Web رسمی** — بدون هیچ ریسک بن شدن اکانت (دقیقاً مثل مرورگر کروم اجرا می‌شود، بدون استفاده از کتابخانه‌های غیررسمی پروتکل واتس‌اپ).
+
+## پیش‌نمایش طراحی (تم روز و شب)
+
+### ☀️ حالت روز — آبی-روشن شیشه‌ای (بدون سبز واتس‌اپ)
+![WhatsApp Glass Light Blue Preview](screenshots/light-blue.png)
+
+### 🌙 حالت شب — زمردی-تیره شیشه‌ای (هم‌رنگ jacobism.loc.cc)
+![WhatsApp Glass Dark Emerald Preview](screenshots/dark-emerald.png)
+
+> *تصاویر بالا پیش‌نمایش طراحی رابط کاربری (Design Mockup) هستند؛ نسخه نهایی Windows EXE روی `web.whatsapp.com` رسمی اجرا می‌شود و همین تم‌ها، فونت وزیرمتن، قفل رمز و نوار جانبی را اعمال می‌کند.*
 
 ## امکانات
 - **استایل شیشه مایع (CleanMyMac):** چراغ‌های مک بالا، سایدبار شیشه‌ای، آیکون‌های برداری یکدست SVG
