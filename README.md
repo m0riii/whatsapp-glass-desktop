@@ -30,6 +30,6 @@
 
 ---
 
-<p align="center">
-  ساخته شده توسط <strong>Mori</strong> with ❤️
+<p align="center" dir="rtl">
+  ساخته شده توسط ⁦<strong>Mori</strong> with ❤️⁩
 </p>
