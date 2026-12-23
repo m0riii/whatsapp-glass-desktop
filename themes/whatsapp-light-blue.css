@@ -128,11 +128,11 @@ header,
   color: #0f172a !important;
 }
 
-/* Tone down the dark doodle wallpaper inside light mode */
+/* Hide WhatsApp's partial doodle overlay so the glass gradient runs seamlessly edge-to-edge */
 [data-asset-chat-background-dark="true"],
 [data-asset-chat-background-light="true"] {
-  opacity: 0.18 !important;
-  filter: sepia(0.2) hue-rotate(185deg) saturate(1.4) !important;
+  display: none !important;
+  opacity: 0 !important;
 }
 
 /* Top conversation header & bottom composer bar */
@@ -206,13 +206,36 @@ footer {
   transition: background 0.18s ease, color 0.18s ease !important;
 }
 
-/* Search bar & composer input */
-div[role="textbox"],
-[data-testid="chat-list-search"] {
-  background: #ffffff !important;
+/* Clean search bar without nested inner box seam */
+#side input,
+#side input[type="text"],
+#side input[type="search"],
+#side div[role="textbox"] {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
   color: #0f172a !important;
-  border: 1px solid rgba(37, 99, 235, 0.14) !important;
-  border-radius: 14px !important;
+}
+
+/* Composer input — keep transparent with no inner border so "Type a message" never clips */
+#main footer div[contenteditable="true"],
+#main footer [role="textbox"] {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #0f172a !important;
+}
+
+/* Remove faint seam strip above "The sender won't see..." banner */
+#main footer > div,
+#main [data-testid="conversation-panel-wrapper"] > div:last-child,
+#main [data-testid="trust-signal"],
+#main div[role="region"] {
+  border-top-color: transparent !important;
+  box-shadow: none !important;
 }
 
 /* Hide message tails for rounded Mac bubbles */

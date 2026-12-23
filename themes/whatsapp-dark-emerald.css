@@ -1,4 +1,4 @@
-/* WhatsApp Web — Emerald Glass Dark Theme (2026 WDS + Legacy Full Override) */
+/* WhatsApp Web — Emerald Glass Dark Theme (Full Contrast + WDS/Legacy Override) */
 :root,
 :root.dark,
 html,
@@ -13,40 +13,43 @@ body.dark,
   /* 2025/2026 WhatsApp Web WDS Design System Tokens */
   --WDS-surface-default: #05130e !important;
   --WDS-surface-elevated-default: #071b14 !important;
-  --WDS-surface-elevated-wash-inset: #04100c !important;
-  --WDS-surface-emphasized: #09251b !important;
-  --WDS-surface-highlight: rgba(16, 185, 129, 0.14) !important;
-  --WDS-surface-pressed: rgba(16, 185, 129, 0.22) !important;
+  --WDS-surface-elevated-wash-inset: #082018 !important;
+  --WDS-surface-emphasized: #0a291e !important;
+  --WDS-surface-highlight: rgba(16, 185, 129, 0.16) !important;
+  --WDS-surface-pressed: rgba(16, 185, 129, 0.24) !important;
   --WDS-content-default: #ecfdf5 !important;
-  --WDS-content-deemphasized: #8fb8a8 !important;
+  --WDS-content-deemphasized: #99c4b3 !important;
   --WDS-content-action-default: #34d399 !important;
   --WDS-content-action-emphasized: #10b981 !important;
   --WDS-accent: #10b981 !important;
   --WDS-accent-emphasized: #34d399 !important;
   --WDS-persistent-activity-indicator: #10b981 !important;
-  --WDS-systems-bubble-surface-incoming: rgba(9, 34, 25, 0.84) !important;
-  --WDS-systems-bubble-surface-outgoing: #047857 !important;
-  --WDS-systems-bubble-surface-system: rgba(6, 44, 32, 0.90) !important;
+  --WDS-systems-bubble-surface-incoming: rgba(10, 38, 28, 0.90) !important;
+  --WDS-systems-bubble-surface-outgoing: #059669 !important;
+  --WDS-systems-bubble-surface-system: rgba(6, 44, 32, 0.94) !important;
   --WDS-systems-bubble-content-incoming: #ecfdf5 !important;
-  --WDS-systems-bubble-content-outgoing: #ecfdf5 !important;
+  --WDS-systems-bubble-content-outgoing: #ffffff !important;
   --WDS-lines-divider: rgba(52, 211, 153, 0.14) !important;
 
   /* Legacy WhatsApp Web Tokens */
   --app-background: #030a08 !important;
   --background-default: #05130e !important;
-  --background-default-hover: rgba(16, 185, 129, 0.12) !important;
-  --background-default-active: rgba(16, 185, 129, 0.20) !important;
+  --background-default-hover: rgba(16, 185, 129, 0.14) !important;
+  --background-default-active: rgba(16, 185, 129, 0.22) !important;
   --panel-header-background: rgba(5, 19, 14, 0.94) !important;
   --panel-background: #05130e !important;
   --panel-background-deeper: #030c09 !important;
   --conversation-panel-background: #030d09 !important;
   --chat-background: #030d09 !important;
-  --incoming-background: rgba(9, 34, 25, 0.82) !important;
-  --outgoing-background: rgba(6, 95, 70, 0.88) !important;
-  --outgoing-background-deeper: rgba(5, 78, 59, 0.94) !important;
+  --incoming-background: rgba(10, 38, 28, 0.90) !important;
+  --outgoing-background: rgba(6, 118, 86, 0.92) !important;
+  --outgoing-background-deeper: rgba(5, 92, 67, 0.96) !important;
   --primary: #ecfdf5 !important;
   --primary-strong: #ecfdf5 !important;
-  --secondary: #8fb8a8 !important;
+  --primary-stronger: #ffffff !important;
+  --secondary: #99c4b3 !important;
+  --secondary-lighter: #7ca897 !important;
+  --bubble-meta: rgba(209, 250, 229, 0.78) !important;
   --teal: #10b981 !important;
   --teal-lighter: #34d399 !important;
   --unread-marker-background: #10b981 !important;
@@ -54,12 +57,25 @@ body.dark,
   --button-primary-background: #10b981 !important;
   --button-primary-background-hover: #059669 !important;
   --badge-pending: #34d399 !important;
+  --icon: #b7dfd0 !important;
+  --icon-high-emphasis: #ecfdf5 !important;
+  --icon-lighter: #86b5a3 !important;
   --icon-ack: #34d399 !important;
   --link: #34d399 !important;
-  --compose-input-background: rgba(9, 30, 23, 0.92) !important;
-  --rich-text-panel-background: rgba(5, 19, 14, 0.94) !important;
-  --search-input-container-background: rgba(9, 28, 22, 0.92) !important;
+  --compose-input-background: #0a251c !important;
+  --compose-input-border: rgba(52, 211, 153, 0.22) !important;
+  --rich-text-panel-background: rgba(5, 19, 14, 0.95) !important;
+  --search-input-container-background: #05130e !important;
+  --search-input-background: #0a251c !important;
+  --filters-item-background: rgba(12, 42, 32, 0.88) !important;
+  --filters-item-color: #c8ece0 !important;
+  --filters-item-active-background: rgba(16, 185, 129, 0.28) !important;
+  --filters-item-active-color: #6ee7b7 !important;
+  --butterbar-default-background: #062118 !important;
+  --system-message-background: rgba(7, 36, 26, 0.92) !important;
+  --system-message-text: #d1fae5 !important;
   --border-list: rgba(52, 211, 153, 0.14) !important;
+  --border-panel: rgba(52, 211, 153, 0.14) !important;
   --navbar-background: #04100c !important;
 }
 
@@ -80,49 +96,214 @@ header,
 #side,
 #pane-side,
 [data-testid="chat-list"],
-[aria-label="Chat list"] {
-  background: rgba(5, 19, 14, 0.92) !important;
+[aria-label="Chat list"],
+[data-tab="3"] {
+  background: rgba(5, 19, 14, 0.94) !important;
+  color: #ecfdf5 !important;
   border-color: rgba(52, 211, 153, 0.12) !important;
 }
 
+/* Search bar & container (fixes white search input without inner box seam) */
+[data-testid="chat-list-search-container"],
+#side [role="search"],
+[data-testid="chat-list-search"] {
+  background: #0a251c !important;
+  background-color: #0a251c !important;
+  border: 1px solid rgba(52, 211, 153, 0.22) !important;
+  border-radius: 18px !important;
+  box-shadow: none !important;
+}
+
+#side input,
+#side input[type="text"],
+#side input[type="search"],
+#side div[role="textbox"],
+#side [contenteditable="true"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #ecfdf5 !important;
+  -webkit-text-fill-color: #ecfdf5 !important;
+  caret-color: #34d399 !important;
+}
+
+#side input::placeholder,
+#side [contenteditable="true"]::before,
+#main footer [contenteditable="true"]::before,
+input::placeholder,
+textarea::placeholder {
+  color: #84b3a1 !important;
+  -webkit-text-fill-color: #84b3a1 !important;
+  opacity: 1 !important;
+}
+
+/* Filter chips (All, Unread, Favorites, Groups, +) */
+#side [role="tablist"] button,
+#side button[aria-pressed],
+#side [data-testid*="filter"],
+[data-testid="chat-list-filters"] button,
+[aria-label*="filter" i] button,
+#side div[role="tablist"] > div > button {
+  background: rgba(12, 42, 32, 0.90) !important;
+  background-color: rgba(12, 42, 32, 0.90) !important;
+  color: #d1fae5 !important;
+  border: 1px solid rgba(52, 211, 153, 0.22) !important;
+  box-shadow: none !important;
+}
+
+#side [role="tablist"] button[aria-selected="true"],
+#side button[aria-pressed="true"],
+[data-testid="chat-list-filters"] button[aria-pressed="true"],
+[data-testid="chat-list-filters"] button[aria-selected="true"] {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.36), rgba(5, 150, 105, 0.28)) !important;
+  background-color: rgba(16, 185, 129, 0.32) !important;
+  color: #ecfdf5 !important;
+  border-color: rgba(110, 231, 183, 0.45) !important;
+}
+
+/* Force crisp light text across chat list, search results, and conversation header */
+#side,
+#side span,
+#side div[dir="auto"],
+#side h1,
+#side h2,
+#pane-side,
+#pane-side span,
+#pane-side div[dir="auto"],
+[data-testid="cell-frame-title"],
+[data-testid="cell-frame-title"] span,
+[data-testid="cell-frame-secondary"],
+[data-testid="cell-frame-secondary"] span,
+[data-testid="last-msg-status"],
+#main header,
+#main header span,
+#main header div[dir="auto"],
+[data-testid="conversation-header"] span,
+[data-testid="conversation-header"] div[dir="auto"] {
+  color: #ecfdf5 !important;
+}
+
+#pane-side [data-testid="cell-frame-secondary"],
+#pane-side [data-testid="cell-frame-secondary"] span,
+#pane-side [data-testid="cell-frame-primary-detail"],
+#pane-side [data-testid="cell-frame-primary-detail"] span,
+#main header span[title*="online" i],
+#main header span[title*="last seen" i] {
+  color: #9ac5b4 !important;
+}
+
+/* Icons in dark mode */
+#side svg,
+#main header svg,
+#main footer svg,
+header svg,
+[data-icon] svg {
+  color: #c2e5d7 !important;
+}
+
+/* Chat row hover & active */
+[role="listitem"] > div > div:hover,
+[data-testid="cell-frame-container"]:hover,
+#pane-side [role="row"]:hover > div {
+  background: rgba(16, 185, 129, 0.14) !important;
+  border-radius: 12px !important;
+}
+
+[aria-selected="true"] > div,
+[aria-selected="true"] [data-testid="cell-frame-container"],
+#pane-side [aria-selected="true"] > div > div {
+  background: rgba(16, 185, 129, 0.22) !important;
+  border-radius: 12px !important;
+}
+
+/* Main conversation area */
 #main,
 [data-testid="conversation-panel-wrapper"],
-[data-testid="conversation-panel-body"] {
+[data-testid="conversation-panel-body"],
+[data-testid="conversation-panel-messages"] {
   background: linear-gradient(160deg, #03100b 0%, #04150f 55%, #020b08 100%) !important;
 }
 
+/* Hide WhatsApp's partial doodle overlay so the glass gradient runs seamlessly edge-to-edge */
+[data-asset-chat-background-dark="true"],
+[data-asset-chat-background-light="true"] {
+  display: none !important;
+  opacity: 0 !important;
+}
+
+/* Top header, bottom composer bar & safety/trust banner seam fix */
 #main header,
 #main footer,
 [data-testid="conversation-header"],
 [data-testid="compose-box"],
 footer {
-  background: rgba(5, 20, 15, 0.92) !important;
+  background: rgba(5, 20, 15, 0.96) !important;
   backdrop-filter: blur(18px) saturate(150%) !important;
-  border-color: rgba(52, 211, 153, 0.12) !important;
+  border-top: 1px solid rgba(52, 211, 153, 0.12) !important;
+  border-bottom: 1px solid rgba(52, 211, 153, 0.12) !important;
+  box-shadow: none !important;
 }
 
-[data-asset-chat-background-dark="true"] {
-  opacity: 0.16 !important;
-  filter: hue-rotate(15deg) saturate(1.6) !important;
+/* Remove harsh top strip on "The sender won't see..." banner & style composer input */
+#main footer > div,
+#main footer [data-testid="compose-box"],
+#main [data-testid="conversation-panel-wrapper"] > div:last-child,
+#main [data-testid="trust-signal"],
+#main div[role="region"] {
+  background: rgba(5, 20, 15, 0.94) !important;
+  border-top-color: rgba(52, 211, 153, 0.14) !important;
+  box-shadow: none !important;
+}
+
+/* Style the outer composer pill wrapper; keep editable text area transparent so "Type a message" never clips */
+[data-testid="conversation-compose-box-input"],
+#main footer form > div > div {
+  background: #0a251c !important;
+  background-color: #0a251c !important;
+  border-radius: 22px !important;
+}
+
+#main footer div[contenteditable="true"],
+#main footer [role="textbox"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #ecfdf5 !important;
+  -webkit-text-fill-color: #ecfdf5 !important;
+  caret-color: #34d399 !important;
 }
 
 /* Glassy emerald chat bubbles */
 .message-in > div > div,
 [data-testid="msg-container"].message-in {
-  background: rgba(9, 34, 25, 0.72) !important;
+  background: rgba(10, 38, 28, 0.86) !important;
   backdrop-filter: blur(18px) saturate(150%) !important;
-  border: 1px solid rgba(110, 231, 183, 0.18) !important;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32) !important;
+  border: 1px solid rgba(110, 231, 183, 0.20) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.30) !important;
   border-radius: 16px !important;
+  color: #ecfdf5 !important;
 }
 
 .message-out > div > div,
 [data-testid="msg-container"].message-out {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.80), rgba(5, 150, 105, 0.76)) !important;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.86), rgba(5, 150, 105, 0.84)) !important;
   backdrop-filter: blur(18px) saturate(150%) !important;
-  border: 1px solid rgba(167, 243, 208, 0.28) !important;
+  border: 1px solid rgba(167, 243, 208, 0.30) !important;
   box-shadow: 0 10px 26px rgba(16, 185, 129, 0.24) !important;
   border-radius: 16px !important;
+  color: #ffffff !important;
+}
+
+.message-in span,
+.message-out span,
+.message-in .selectable-text,
+.message-out .selectable-text {
+  color: #ecfdf5 !important;
 }
 
 span[data-icon="tail-in"],
