@@ -1,0 +1,437 @@
+const {
+  app,
+  BrowserWindow,
+  BrowserView,
+  Tray,
+  Menu,
+  ipcMain,
+  nativeImage,
+  shell,
+  session,
+  Notification
+} = require("electron");
+const path = require("path");
+const fs = require("fs");
+
+const WA_URL = "https://web.whatsapp.com/";
+const CHROME_UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+
+const RAIL_WIDTH = 228;
+const TOPBAR_HEIGHT = 44;
+
+const DEFAULT_CONFIG = {
+  theme: "light", // "light" = Sky-Blue CleanMyMac | "dark" = Emerald Glass
+  hdMode: true,
+  pinHash: "", // empty = disabled
+  minimizeToTray: true,
+  accounts: [
+    { id: "acc1", name: "شخصی", partition: "persist:wa_acc1" },
+    { id: "acc2", name: "شرکت", partition: "persist:wa_acc2" }
+  ],
+  activeAccountId: "acc1"
+};
+
+let mainWindow = null;
+let tray = null;
+let isQuitting = false;
+let isLocked = false;
+let views = new Map();
+let cssKeys = new Map();
+let unreadByAcc = new Map();
+let config = { ...DEFAULT_CONFIG };
+
+function getConfigPath() {
+  return path.join(app.getPath("userData"), "config.json");
+}
+
+function loadConfig() {
+  try {
+    const p = getConfigPath();
+    if (fs.existsSync(p)) {
+      const parsed = JSON.parse(fs.readFileSync(p, "utf8"));
+      config = { ...DEFAULT_CONFIG, ...parsed };
+      if (!Array.isArray(config.accounts) || config.accounts.length === 0) {
+        config.accounts = [...DEFAULT_CONFIG.accounts];
+      }
+    }
+  } catch (e) {
+    config = { ...DEFAULT_CONFIG };
+  }
+}
+
+function saveConfig() {
+  try {
+    fs.writeFileSync(getConfigPath(), JSON.stringify(config, null, 2), "utf8");
+  } catch (e) {}
+}
+
+function readThemeCSS(themeName) {
+  const file =
+    themeName === "dark" ? "whatsapp-dark-emerald.css" : "whatsapp-light-blue.css";
+  try {
+    return fs.readFileSync(path.join(__dirname, "themes", file), "utf8");
+  } catch (e) {
+    return "";
+  }
+}
+
+function buildFontFaceCSS() {
+  const fontUrl = (name) => {
+    const p = path.join(__dirname, "assets", "fonts", name);
+    if (!fs.existsSync(p)) return "";
+    const b64 = fs.readFileSync(p).toString("base64");
+    return `data:font/ttf;base64,${b64}`;
+  };
+  const r = fontUrl("Vazirmatn-Regular.ttf");
+  const b = fontUrl("Vazirmatn-Bold.ttf");
+  if (!r) return "";
+  return `
+    @font-face {
+      font-family: "VazirmatnGlass";
+      src: url("${r}") format("truetype");
+      font-weight: 400 500;
+      font-style: normal;
+      font-display: swap;
+    }
+    ${b ? `@font-face {
+      font-family: "VazirmatnGlass";
+      src: url("${b}") format("truetype");
+      font-weight: 600 900;
+      font-style: normal;
+      font-display: swap;
+    }` : ""}
+  `;
+}
+
+let cachedFontCSS = null;
+
+async function injectThemeIntoView(accId) {
+  const view = views.get(accId);
+  if (!view || view.webContents.isDestroyed()) return;
+  try {
+    const prevKey = cssKeys.get(accId);
+    if (prevKey) {
+      await view.webContents.removeInsertedCSS(prevKey).catch(() => {});
+    }
+    if (cachedFontCSS === null) cachedFontCSS = buildFontFaceCSS();
+    const themeCSS = readThemeCSS(config.theme);
+    const hdCSS = config.hdMode
+      ? `
+        /* Highlight native HD button inside WhatsApp Web media viewer */
+        button[aria-label*="HD" i],
+        button[title*="HD" i],
+        div[aria-label*="HD" i] {
+          box-shadow: 0 0 0 2px ${config.theme === "dark" ? "#34d399" : "#2563eb"} !important;
+          border-radius: 999px !important;
+        }
+      `
+      : "";
+    const key = await view.webContents.insertCSS(
+      `${cachedFontCSS}\n${themeCSS}\n${hdCSS}`,
+      { cssOrigin: "user" }
+    );
+    cssKeys.set(accId, key);
+
+    // Sync WhatsApp Web native dark/light body class softly
+    await view.webContents.executeJavaScript(`
+      (() => {
+        const wantDark = ${config.theme === "dark" ? "true" : "false"};
+        if (wantDark) {
+          document.body.classList.add("dark");
+        } else {
+          document.body.classList.remove("dark");
+        }
+      })();
+    `).catch(() => {});
+  } catch (e) {}
+}
+
+function layoutActiveView() {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  const activeView = views.get(config.activeAccountId);
+  views.forEach((v, id) => {
+    if (id !== config.activeAccountId || isLocked) {
+      mainWindow.removeBrowserView(v);
+    }
+  });
+  if (!activeView || isLocked) return;
+
+  mainWindow.addBrowserView(activeView);
+  const [w, h] = mainWindow.getContentSize();
+  // RTL layout: Mac glass rail sits on the right side
+  activeView.setBounds({
+    x: 0,
+    y: TOPBAR_HEIGHT,
+    width: Math.max(0, w - RAIL_WIDTH),
+    height: Math.max(0, h - TOPBAR_HEIGHT)
+  });
+  activeView.setAutoResize({ width: true, height: true });
+}
+
+function updateTrayAndBadges() {
+  let total = 0;
+  unreadByAcc.forEach((n) => (total += Number(n) || 0));
+  if (tray) {
+    tray.setToolTip(
+      total > 0 ? `WhatsApp Glass — ${total} پیام خوانده‌نشده` : "WhatsApp Glass"
+    );
+  }
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send("state:unread", Object.fromEntries(unreadByAcc));
+  }
+}
+
+function parseUnreadFromTitle(title) {
+  const m = String(title || "").match(/\((\d+)\)/);
+  return m ? parseInt(m[1], 10) : 0;
+}
+
+function createAccountView(acc) {
+  if (views.has(acc.id)) return views.get(acc.id);
+
+  const ses = session.fromPartition(acc.partition);
+  ses.setUserAgent(CHROME_UA);
+  ses.setPermissionRequestHandler((_wc, permission, callback) => {
+    const allowed = new Set([
+      "notifications",
+      "media",
+      "audioCapture",
+      "videoCapture",
+      "clipboard-read",
+      "clipboard-sanitized-write",
+      "fullscreen"
+    ]);
+    callback(allowed.has(permission));
+  });
+
+  const view = new BrowserView({
+    webPreferences: {
+      partition: acc.partition,
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true,
+      spellcheck: true
+    }
+  });
+
+  view.webContents.setUserAgent(CHROME_UA);
+  view.webContents.setWindowOpenHandler(({ url }) => {
+    if (url.startsWith("https://") || url.startsWith("http://")) {
+      shell.openExternal(url);
+    }
+    return { action: "deny" };
+  });
+
+  view.webContents.on("did-finish-load", () => {
+    injectThemeIntoView(acc.id);
+  });
+
+  view.webContents.on("page-title-updated", (_ev, title) => {
+    const count = parseUnreadFromTitle(title);
+    const prev = unreadByAcc.get(acc.id) || 0;
+    unreadByAcc.set(acc.id, count);
+    updateTrayAndBadges();
+    if (count > prev && mainWindow && !mainWindow.isFocused()) {
+      if (Notification.isSupported()) {
+        new Notification({
+          title: `WhatsApp Glass · ${acc.name}`,
+          body: `${count} پیام خوانده‌نشده دارید`
+        }).show();
+      }
+    }
+  });
+
+  view.webContents.loadURL(WA_URL);
+  views.set(acc.id, view);
+  unreadByAcc.set(acc.id, 0);
+  return view;
+}
+
+function createTray() {
+  const iconPath = path.join(__dirname, "assets", "icon.png");
+  const icon = fs.existsSync(iconPath)
+    ? nativeImage.createFromPath(iconPath).resize({ width: 20, height: 20 })
+    : nativeImage.createEmpty();
+  tray = new Tray(icon);
+  const menu = Menu.buildFromTemplate([
+    {
+      label: "باز کردن WhatsApp Glass",
+      click: () => {
+        if (mainWindow) {
+          mainWindow.show();
+          mainWindow.focus();
+        }
+      }
+    },
+    { type: "separator" },
+    {
+      label: "تغییر تم روز / شب",
+      click: () => {
+        config.theme = config.theme === "dark" ? "light" : "dark";
+        saveConfig();
+        views.forEach((_v, id) => injectThemeIntoView(id));
+        if (mainWindow) mainWindow.webContents.send("state:config", config);
+      }
+    },
+    {
+      label: "قفل کردن برنامه",
+      enabled: Boolean(config.pinHash),
+      click: () => {
+        if (config.pinHash) {
+          isLocked = true;
+          layoutActiveView();
+          if (mainWindow) mainWindow.webContents.send("state:lock", true);
+        }
+      }
+    },
+    { type: "separator" },
+    {
+      label: "خروج کامل",
+      click: () => {
+        isQuitting = true;
+        app.quit();
+      }
+    }
+  ]);
+  tray.setContextMenu(menu);
+  tray.setToolTip("WhatsApp Glass");
+  tray.on("click", () => {
+    if (!mainWindow) return;
+    if (mainWindow.isVisible()) {
+      mainWindow.focus();
+    } else {
+      mainWindow.show();
+    }
+  });
+}
+
+function createWindow() {
+  mainWindow = new BrowserWindow({
+    width: 1280,
+    height: 820,
+    minWidth: 920,
+    minHeight: 620,
+    frame: false,
+    transparent: false,
+    backgroundColor: config.theme === "dark" ? "#030a08" : "#eaf2fd",
+    titleBarStyle: "hidden",
+    icon: path.join(__dirname, "assets", "icon.png"),
+    webPreferences: {
+      preload: path.join(__dirname, "preload.js"),
+      contextIsolation: true,
+      nodeIntegration: false
+    }
+  });
+
+  mainWindow.loadFile(path.join(__dirname, "shell", "index.html"));
+
+  mainWindow.webContents.once("did-finish-load", () => {
+    config.accounts.forEach((acc) => createAccountView(acc));
+    mainWindow.webContents.send("state:config", config);
+    mainWindow.webContents.send("state:lock", isLocked);
+    layoutActiveView();
+  });
+
+  mainWindow.on("resize", layoutActiveView);
+  mainWindow.on("close", (ev) => {
+    if (!isQuitting && config.minimizeToTray) {
+      ev.preventDefault();
+      mainWindow.hide();
+    }
+  });
+}
+
+// IPC Handlers
+ipcMain.handle("app:getState", () => ({
+  config,
+  isLocked,
+  unread: Object.fromEntries(unreadByAcc)
+}));
+
+ipcMain.on("win:minimize", () => mainWindow && mainWindow.minimize());
+ipcMain.on("win:maximize", () => {
+  if (!mainWindow) return;
+  if (mainWindow.isMaximized()) mainWindow.unmaximize();
+  else mainWindow.maximize();
+});
+ipcMain.on("win:close", () => mainWindow && mainWindow.close());
+
+ipcMain.handle("theme:toggle", () => {
+  config.theme = config.theme === "dark" ? "light" : "dark";
+  saveConfig();
+  views.forEach((_v, id) => injectThemeIntoView(id));
+  return config.theme;
+});
+
+ipcMain.handle("hd:toggle", () => {
+  config.hdMode = !config.hdMode;
+  saveConfig();
+  views.forEach((_v, id) => injectThemeIntoView(id));
+  return config.hdMode;
+});
+
+ipcMain.handle("account:switch", (_ev, accId) => {
+  if (views.has(accId)) {
+    config.activeAccountId = accId;
+    saveConfig();
+    layoutActiveView();
+  }
+  return config.activeAccountId;
+});
+
+ipcMain.handle("account:add", (_ev, name) => {
+  const cleanName = String(name || "").trim() || `اکانت ${config.accounts.length + 1}`;
+  const id = `acc_${Date.now()}`;
+  const acc = { id, name: cleanName, partition: `persist:wa_${id}` };
+  config.accounts.push(acc);
+  config.activeAccountId = id;
+  saveConfig();
+  createAccountView(acc);
+  layoutActiveView();
+  return config;
+});
+
+ipcMain.handle("account:reload", () => {
+  const v = views.get(config.activeAccountId);
+  if (v && !v.webContents.isDestroyed()) {
+    v.webContents.reload();
+  }
+});
+
+ipcMain.handle("pin:set", (_ev, pin) => {
+  config.pinHash = String(pin || "").trim();
+  saveConfig();
+  return Boolean(config.pinHash);
+});
+
+ipcMain.handle("pin:lock", () => {
+  if (!config.pinHash) return false;
+  isLocked = true;
+  layoutActiveView();
+  return true;
+});
+
+ipcMain.handle("pin:unlock", (_ev, pin) => {
+  if (!config.pinHash || String(pin || "").trim() === config.pinHash) {
+    isLocked = false;
+    layoutActiveView();
+    return true;
+  }
+  return false;
+});
+
+app.whenReady().then(() => {
+  loadConfig();
+  isLocked = Boolean(config.pinHash);
+  createWindow();
+  createTray();
+});
+
+app.on("before-quit", () => {
+  isQuitting = true;
+});
+
+app.on("window-all-closed", () => {
+  if (process.platform !== "darwin") app.quit();
+});
