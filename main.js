@@ -8,7 +8,8 @@ const {
   nativeImage,
   shell,
   session,
-  Notification
+  Notification,
+  nativeTheme
 } = require("electron");
 const path = require("path");
 const fs = require("fs");
@@ -110,6 +111,7 @@ async function injectThemeIntoView(accId) {
   const view = views.get(accId);
   if (!view || view.webContents.isDestroyed()) return;
   try {
+    nativeTheme.themeSource = config.theme === "dark" ? "dark" : "light";
     const prevKey = cssKeys.get(accId);
     if (prevKey) {
       await view.webContents.removeInsertedCSS(prevKey).catch(() => {});
@@ -133,15 +135,24 @@ async function injectThemeIntoView(accId) {
     );
     cssKeys.set(accId, key);
 
-    // Sync WhatsApp Web native dark/light body class softly
+    // Force WhatsApp Web native light/dark theme + tag root for CSS specificity
     await view.webContents.executeJavaScript(`
       (() => {
-        const wantDark = ${config.theme === "dark" ? "true" : "false"};
-        if (wantDark) {
-          document.body.classList.add("dark");
-        } else {
-          document.body.classList.remove("dark");
+        const mode = ${JSON.stringify(config.theme === "dark" ? "dark" : "light")};
+        document.documentElement.setAttribute("data-wg-theme", mode);
+        document.documentElement.style.colorScheme = mode;
+        document.documentElement.setAttribute("data-theme", mode);
+        if (document.body) {
+          document.body.setAttribute("data-wg-theme", mode);
+          if (mode === "dark") {
+            document.body.classList.add("dark");
+          } else {
+            document.body.classList.remove("dark");
+          }
         }
+        try {
+          localStorage.setItem("theme", JSON.stringify(mode));
+        } catch (e) {}
       })();
     `).catch(() => {});
   } catch (e) {}
@@ -223,8 +234,14 @@ function createAccountView(acc) {
     return { action: "deny" };
   });
 
+  view.webContents.on("dom-ready", () => {
+    injectThemeIntoView(acc.id);
+  });
+
   view.webContents.on("did-finish-load", () => {
     injectThemeIntoView(acc.id);
+    setTimeout(() => injectThemeIntoView(acc.id), 1500);
+    setTimeout(() => injectThemeIntoView(acc.id), 4000);
   });
 
   view.webContents.on("page-title-updated", (_ev, title) => {
@@ -423,6 +440,7 @@ ipcMain.handle("pin:unlock", (_ev, pin) => {
 
 app.whenReady().then(() => {
   loadConfig();
+  nativeTheme.themeSource = config.theme === "dark" ? "dark" : "light";
   isLocked = Boolean(config.pinHash);
   createWindow();
   createTray();
