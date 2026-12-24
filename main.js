@@ -38,7 +38,7 @@ let tray = null;
 let isQuitting = false;
 let isLocked = false;
 let views = new Map();
-let cssKeys = new Map();
+const themeQueues = new Map(); // per-account serialization queue for theme injection
 let unreadByAcc = new Map();
 let config = { ...DEFAULT_CONFIG };
 
@@ -107,55 +107,91 @@ function buildFontFaceCSS() {
 
 let cachedFontCSS = null;
 
-async function injectThemeIntoView(accId) {
-  const view = views.get(accId);
-  if (!view || view.webContents.isDestroyed()) return;
-  try {
-    nativeTheme.themeSource = config.theme === "dark" ? "dark" : "light";
-    const prevKey = cssKeys.get(accId);
-    if (prevKey) {
-      await view.webContents.removeInsertedCSS(prevKey).catch(() => {});
-    }
-    if (cachedFontCSS === null) cachedFontCSS = buildFontFaceCSS();
-    const themeCSS = readThemeCSS(config.theme);
-    const hdCSS = config.hdMode
-      ? `
+function getThemeMode() {
+  return config.theme === "dark" ? "dark" : "light";
+}
+
+function buildThemeCSS(mode) {
+  if (cachedFontCSS === null) cachedFontCSS = buildFontFaceCSS();
+  const themeCSS = readThemeCSS(mode);
+  const hdCSS = config.hdMode
+    ? `
         /* Highlight native HD button inside WhatsApp Web media viewer */
         button[aria-label*="HD" i],
         button[title*="HD" i],
         div[aria-label*="HD" i] {
-          box-shadow: 0 0 0 2px ${config.theme === "dark" ? "#34d399" : "#2563eb"} !important;
+          box-shadow: 0 0 0 2px ${mode === "dark" ? "#34d399" : "#2563eb"} !important;
           border-radius: 999px !important;
         }
       `
-      : "";
-    const key = await view.webContents.insertCSS(
-      `${cachedFontCSS}\n${themeCSS}\n${hdCSS}`,
-      { cssOrigin: "user" }
-    );
-    cssKeys.set(accId, key);
+    : "";
+  return `${cachedFontCSS}\n${themeCSS}\n${hdCSS}`;
+}
 
-    // Force WhatsApp Web native light/dark theme + tag root for CSS specificity
-    await view.webContents.executeJavaScript(`
-      (() => {
-        const mode = ${JSON.stringify(config.theme === "dark" ? "dark" : "light")};
-        document.documentElement.setAttribute("data-wg-theme", mode);
-        document.documentElement.style.colorScheme = mode;
-        document.documentElement.setAttribute("data-theme", mode);
-        if (document.body) {
-          document.body.setAttribute("data-wg-theme", mode);
-          if (mode === "dark") {
-            document.body.classList.add("dark");
-          } else {
-            document.body.classList.remove("dark");
-          }
-        }
-        try {
-          localStorage.setItem("theme", JSON.stringify(mode));
-        } catch (e) {}
-      })();
-    `).catch(() => {});
-  } catch (e) {}
+/**
+ * Deterministic theme injection: a single <style id="wg-theme-style"> tag is
+ * created (or reused) as the LAST stylesheet of the document and its
+ * textContent is atomically overwritten with the full CSS for the active mode.
+ * Because only one tag ever exists, dark and light CSS can never coexist or
+ * bleed into each other. Calls are serialized per account so concurrent
+ * dom-ready / did-finish-load / timer / toggle events cannot interleave.
+ */
+function injectThemeIntoView(accId) {
+  const prev = themeQueues.get(accId) || Promise.resolve();
+  const run = async () => {
+    const view = views.get(accId);
+    if (!view || view.webContents.isDestroyed()) return;
+    try {
+      const mode = getThemeMode();
+      // Keep Electron / Chromium in sync on startup and on every toggle
+      nativeTheme.themeSource = mode;
+      const fullCSS = buildThemeCSS(mode);
+      await view.webContents.executeJavaScript(
+        `(() => {
+          const mode = ${JSON.stringify(mode)};
+          const css = ${JSON.stringify(fullCSS)};
+          const root = document.documentElement;
+          if (!root) return;
+          try {
+            root.setAttribute("data-wg-theme", mode);
+            root.setAttribute("data-theme", mode);
+            root.style.colorScheme = mode;
+            if (mode === "dark") root.classList.add("dark");
+            else root.classList.remove("dark");
+          } catch (e) {}
+          try {
+            if (document.body) {
+              document.body.setAttribute("data-wg-theme", mode);
+              if (mode === "dark") document.body.classList.add("dark");
+              else document.body.classList.remove("dark");
+            }
+          } catch (e) {}
+          try {
+            localStorage.setItem("theme", JSON.stringify(mode));
+          } catch (e) {}
+          try {
+            // Defensive: drop duplicate theme tags left by any older build
+            const dupes = document.querySelectorAll("style#wg-theme-style");
+            for (let i = 1; i < dupes.length; i++) dupes[i].remove();
+            let styleEl = document.getElementById("wg-theme-style");
+            if (!styleEl) {
+              styleEl = document.createElement("style");
+              styleEl.id = "wg-theme-style";
+            }
+            const host = document.head || document.documentElement;
+            if (styleEl.parentNode !== host || host.lastElementChild !== styleEl) {
+              host.appendChild(styleEl);
+            }
+            if (styleEl.textContent !== css) styleEl.textContent = css;
+          } catch (e) {}
+        })();`,
+        true
+      );
+    } catch (e) {}
+  };
+  const next = prev.catch(() => {}).then(run);
+  themeQueues.set(accId, next.catch(() => {}));
+  return next.catch(() => {});
 }
 
 function layoutActiveView() {
@@ -259,9 +295,9 @@ function createAccountView(acc) {
     }
   });
 
-  view.webContents.loadURL(WA_URL);
   views.set(acc.id, view);
   unreadByAcc.set(acc.id, 0);
+  view.webContents.loadURL(WA_URL);
   return view;
 }
 
