@@ -1,0 +1,513 @@
+/* WhatsApp Web — Emerald Glass Dark Theme (Full Contrast + WDS/Legacy Override) */
+:root,
+:root.dark,
+html,
+html[data-wg-theme="dark"],
+body,
+body.dark,
+[data-theme="dark"],
+[data-theme="light"] {
+  color-scheme: dark !important;
+  --wg-font: "VazirmatnGlass", "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* 2025/2026 WhatsApp Web WDS Design System Tokens */
+  --WDS-surface-default: #05130e !important;
+  --WDS-surface-elevated-default: #071b14 !important;
+  --WDS-surface-elevated-wash-inset: #082018 !important;
+  --WDS-surface-emphasized: #0a291e !important;
+  --WDS-surface-highlight: rgba(16, 185, 129, 0.16) !important;
+  --WDS-surface-pressed: rgba(16, 185, 129, 0.24) !important;
+  --WDS-content-default: #ecfdf5 !important;
+  --WDS-content-deemphasized: #99c4b3 !important;
+  --WDS-content-action-default: #34d399 !important;
+  --WDS-content-action-emphasized: #10b981 !important;
+  --WDS-accent: #10b981 !important;
+  --WDS-accent-emphasized: #34d399 !important;
+  --WDS-persistent-activity-indicator: #10b981 !important;
+  --WDS-systems-bubble-surface-incoming: rgba(10, 38, 28, 0.90) !important;
+  --WDS-systems-bubble-surface-outgoing: #059669 !important;
+  --WDS-systems-bubble-surface-system: rgba(6, 44, 32, 0.94) !important;
+  --WDS-systems-bubble-content-incoming: #ecfdf5 !important;
+  --WDS-systems-bubble-content-outgoing: #ffffff !important;
+  --WDS-lines-divider: rgba(52, 211, 153, 0.14) !important;
+
+  /* Legacy WhatsApp Web Tokens */
+  --app-background: #030a08 !important;
+  --background-default: #05130e !important;
+  --background-default-hover: rgba(16, 185, 129, 0.14) !important;
+  --background-default-active: rgba(16, 185, 129, 0.22) !important;
+  --panel-header-background: rgba(5, 19, 14, 0.94) !important;
+  --panel-background: #05130e !important;
+  --panel-background-deeper: #030c09 !important;
+  --conversation-panel-background: #030d09 !important;
+  --chat-background: #030d09 !important;
+  --incoming-background: rgba(10, 38, 28, 0.90) !important;
+  --outgoing-background: rgba(6, 118, 86, 0.92) !important;
+  --outgoing-background-deeper: rgba(5, 92, 67, 0.96) !important;
+  --primary: #ecfdf5 !important;
+  --primary-strong: #ecfdf5 !important;
+  --primary-stronger: #ffffff !important;
+  --secondary: #99c4b3 !important;
+  --secondary-lighter: #7ca897 !important;
+  --bubble-meta: rgba(209, 250, 229, 0.78) !important;
+  --teal: #10b981 !important;
+  --teal-lighter: #34d399 !important;
+  --unread-marker-background: #10b981 !important;
+  --unread-timestamp: #34d399 !important;
+  --button-primary-background: #10b981 !important;
+  --button-primary-background-hover: #059669 !important;
+  --badge-pending: #34d399 !important;
+  --icon: #b7dfd0 !important;
+  --icon-high-emphasis: #ecfdf5 !important;
+  --icon-lighter: #86b5a3 !important;
+  --icon-ack: #34d399 !important;
+  --link: #34d399 !important;
+  --compose-input-background: #0a251c !important;
+  --compose-input-border: rgba(52, 211, 153, 0.22) !important;
+  --rich-text-panel-background: rgba(5, 19, 14, 0.95) !important;
+  --search-input-container-background: transparent !important;
+  --search-input-background: transparent !important;
+  --filters-item-background: rgba(12, 42, 32, 0.88) !important;
+  --filters-item-color: #c8ece0 !important;
+  --filters-item-active-background: rgba(16, 185, 129, 0.28) !important;
+  --filters-item-active-color: #6ee7b7 !important;
+  --butterbar-default-background: #062118 !important;
+  --system-message-background: rgba(7, 36, 26, 0.92) !important;
+  --system-message-text: #d1fae5 !important;
+  --border-list: rgba(52, 211, 153, 0.14) !important;
+  --border-panel: rgba(52, 211, 153, 0.14) !important;
+  --navbar-background: #04100c !important;
+}
+
+html, body, #app, button, input, textarea, [contenteditable] {
+  font-family: var(--wg-font) !important;
+}
+
+html,
+body,
+#app,
+.app-wrapper-web,
+.two {
+  background: linear-gradient(135deg, #020806 0%, #051812 50%, #020a07 100%) !important;
+  color: #ecfdf5 !important;
+}
+
+header,
+#side,
+#pane-side,
+[data-testid="chat-list"],
+[aria-label="Chat list"],
+[data-tab="3"]:not(input) {
+  background: rgba(5, 19, 14, 0.94) !important;
+  color: #ecfdf5 !important;
+  border-color: rgba(52, 211, 153, 0.12) !important;
+}
+
+/* ===== Search field (exact DOM: div.html-div > input[aria-label="Search or start a new chat"].html-input[data-tab="3"]) =====
+   One clean rounded frosted-glass pill with NO nested inner rectangle. */
+/* Input wrapper (direct parent div): fully transparent, no box */
+#side div:has(> input[aria-label="Search or start a new chat"]),
+#side div:has(> input[placeholder="Search or start a new chat"]) {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* Search input itself: transparent, borderless, no focus ring in every state */
+input[aria-label="Search or start a new chat"],
+input[aria-label="Search or start a new chat"]:hover,
+input[aria-label="Search or start a new chat"]:focus,
+input[aria-label="Search or start a new chat"]:focus-visible,
+input[aria-label="Search or start a new chat"]:active,
+input[placeholder="Search or start a new chat"],
+input[placeholder="Search or start a new chat"]:hover,
+input[placeholder="Search or start a new chat"]:focus,
+input[placeholder="Search or start a new chat"]:focus-visible,
+input[placeholder="Search or start a new chat"]:active,
+input.html-input[role="textbox"][data-tab="3"],
+input.html-input[role="textbox"][data-tab="3"]:hover,
+input.html-input[role="textbox"][data-tab="3"]:focus,
+input.html-input[role="textbox"][data-tab="3"]:focus-visible,
+input.html-input[role="textbox"][data-tab="3"]:active,
+#side input[type="text"],
+#side input[type="search"] {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border-radius: 0 !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  color: #ecfdf5 !important;
+  -webkit-text-fill-color: #ecfdf5 !important;
+  caret-color: #34d399 !important;
+}
+
+/* Outer search pill: the icon + input row (grandparent of input) or known containers */
+#side [data-testid="chat-list-search-container"],
+#side [role="search"],
+#side div:has(> div > input[aria-label="Search or start a new chat"]),
+#side div:has(> div > input[placeholder="Search or start a new chat"]),
+#side [data-testid="chat-list-search-container"]:has(> input[aria-label="Search or start a new chat"]) {
+  background:
+    linear-gradient(140deg, rgba(20, 66, 50, 0.88) 0%, rgba(8, 36, 27, 0.90) 60%, rgba(5, 24, 18, 0.92) 100%) !important;
+  background-color: rgba(8, 36, 27, 0.90) !important;
+  border: 1px solid rgba(52, 211, 153, 0.26) !important;
+  border-radius: 999px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+    0 6px 18px rgba(0, 0, 0, 0.22) !important;
+  backdrop-filter: blur(18px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+  outline: none !important;
+}
+
+/* If a deeper local pill wraps the input, flatten any outer wrapper so there is only ONE pill */
+#side [data-testid="chat-list-search-container"]:has(div div input[aria-label="Search or start a new chat"]),
+#side [role="search"]:has(div div input[aria-label="Search or start a new chat"]) {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Children inside the search pill (icon wrapper, inner divs): no boxes */
+#side div:has(> div > input[aria-label="Search or start a new chat"]) > div,
+#side [data-testid="chat-list-search-container"] div,
+#side [role="search"] div,
+#side div[role="textbox"],
+#side [contenteditable="true"],
+[data-testid="chat-list-search"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+#side div[role="textbox"],
+#side [contenteditable="true"] {
+  color: #ecfdf5 !important;
+  -webkit-text-fill-color: #ecfdf5 !important;
+  caret-color: #34d399 !important;
+}
+
+/* ===== "+" New chat button (exact DOM: button[aria-label="New chat"][data-tab="2"]) =====
+   Emerald liquid-glass glossy circle — no flat default WhatsApp green. */
+button[aria-label="New chat"],
+#side header button[aria-label*="New chat" i],
+#side button[title*="New chat" i],
+#side button[data-tab="2"] {
+  background:
+    radial-gradient(120% 85% at 50% -8%, rgba(255,255,255,0.62) 0%, rgba(255,255,255,0.12) 38%, rgba(255,255,255,0) 58%),
+    linear-gradient(140deg, #6ee7b7 0%, #10b981 36%, #059669 72%, #065f46 100%) !important;
+  background-color: #059669 !important;
+  border: 1px solid rgba(209, 250, 229, 0.58) !important;
+  border-radius: 999px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    inset 0 -2px 5px rgba(2, 44, 34, 0.45),
+    0 4px 14px rgba(16, 185, 129, 0.42),
+    0 0 18px rgba(52, 211, 153, 0.22) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  filter: saturate(112%) !important;
+  transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease, background 0.2s ease !important;
+}
+button[aria-label="New chat"]:hover,
+#side header button[aria-label*="New chat" i]:hover,
+#side button[title*="New chat" i]:hover,
+#side button[data-tab="2"]:hover {
+  background:
+    radial-gradient(120% 85% at 50% -8%, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0.18) 40%, rgba(255,255,255,0) 60%),
+    linear-gradient(140deg, #86efac 0%, #34d399 36%, #10b981 70%, #047857 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -2px 5px rgba(2, 44, 34, 0.40),
+    0 8px 22px rgba(16, 185, 129, 0.55),
+    0 0 0 2px rgba(110, 231, 183, 0.35) !important;
+  transform: translateY(-1px) scale(1.03) !important;
+  filter: brightness(1.06) saturate(120%) !important;
+}
+button[aria-label="New chat"]:active,
+#side header button[aria-label*="New chat" i]:active,
+#side button[title*="New chat" i]:active,
+#side button[data-tab="2"]:active {
+  transform: scale(0.95) !important;
+  box-shadow:
+    inset 0 2px 5px rgba(2, 44, 34, 0.50),
+    0 2px 8px rgba(16, 185, 129, 0.35) !important;
+}
+button[aria-label="New chat"]:focus-visible,
+#side header button[aria-label*="New chat" i]:focus-visible,
+#side button[title*="New chat" i]:focus-visible,
+#side button[data-tab="2"]:focus-visible {
+  outline: 2px solid rgba(110, 231, 183, 0.75) !important;
+  outline-offset: 2px !important;
+}
+button[aria-label="New chat"] *,
+#side header button[aria-label*="New chat" i] *,
+#side button[title*="New chat" i] *,
+#side button[data-tab="2"] * {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+button[aria-label="New chat"] svg,
+#side header button[aria-label*="New chat" i] svg,
+#side button[data-tab="2"] svg {
+  color: #ffffff !important;
+  fill: currentColor !important;
+  filter: drop-shadow(0 1px 2px rgba(2, 44, 34, 0.45)) !important;
+}
+
+#side input::placeholder,
+#side [contenteditable="true"]::before,
+#main footer [contenteditable="true"]::before,
+input::placeholder,
+textarea::placeholder {
+  color: #84b3a1 !important;
+  -webkit-text-fill-color: #84b3a1 !important;
+  opacity: 1 !important;
+}
+
+/* Filter chips (All, Unread, Favorites, Groups, +) */
+#side [role="tablist"] button,
+#side button[aria-pressed],
+#side [data-testid*="filter"],
+[data-testid="chat-list-filters"] button,
+[aria-label*="filter" i] button,
+#side div[role="tablist"] > div > button {
+  background: rgba(12, 42, 32, 0.90) !important;
+  background-color: rgba(12, 42, 32, 0.90) !important;
+  color: #d1fae5 !important;
+  border: 1px solid rgba(52, 211, 153, 0.22) !important;
+  box-shadow: none !important;
+}
+
+#side [role="tablist"] button[aria-selected="true"],
+#side button[aria-pressed="true"],
+[data-testid="chat-list-filters"] button[aria-pressed="true"],
+[data-testid="chat-list-filters"] button[aria-selected="true"] {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.36), rgba(5, 150, 105, 0.28)) !important;
+  background-color: rgba(16, 185, 129, 0.32) !important;
+  color: #ecfdf5 !important;
+  border-color: rgba(110, 231, 183, 0.45) !important;
+}
+
+/* Force crisp light text across chat list, search results, and conversation header */
+#side,
+#side span,
+#side div[dir="auto"],
+#side h1,
+#side h2,
+#pane-side,
+#pane-side span,
+#pane-side div[dir="auto"],
+[data-testid="cell-frame-title"],
+[data-testid="cell-frame-title"] span,
+[data-testid="cell-frame-secondary"],
+[data-testid="cell-frame-secondary"] span,
+[data-testid="last-msg-status"],
+#main header,
+#main header span,
+#main header div[dir="auto"],
+[data-testid="conversation-header"] span,
+[data-testid="conversation-header"] div[dir="auto"] {
+  color: #ecfdf5 !important;
+}
+
+#pane-side [data-testid="cell-frame-secondary"],
+#pane-side [data-testid="cell-frame-secondary"] span,
+#pane-side [data-testid="cell-frame-primary-detail"],
+#pane-side [data-testid="cell-frame-primary-detail"] span,
+#main header span[title*="online" i],
+#main header span[title*="last seen" i] {
+  color: #9ac5b4 !important;
+}
+
+/* Icons in dark mode */
+#side svg,
+#main header svg,
+#main footer svg,
+header svg,
+[data-icon] svg {
+  color: #c2e5d7 !important;
+}
+
+/* Chat row hover & active */
+[role="listitem"] > div > div:hover,
+[data-testid="cell-frame-container"]:hover,
+#pane-side [role="row"]:hover > div {
+  background: rgba(16, 185, 129, 0.14) !important;
+  border-radius: 12px !important;
+}
+
+[aria-selected="true"] > div,
+[aria-selected="true"] [data-testid="cell-frame-container"],
+#pane-side [aria-selected="true"] > div > div {
+  background: rgba(16, 185, 129, 0.22) !important;
+  border-radius: 12px !important;
+}
+
+/* Main conversation area */
+#main,
+[data-testid="conversation-panel-wrapper"],
+[data-testid="conversation-panel-body"],
+[data-testid="conversation-panel-messages"] {
+  background: linear-gradient(160deg, #03100b 0%, #04150f 55%, #020b08 100%) !important;
+}
+
+/* Hide WhatsApp's partial doodle overlay (including inline background-image layers) so the glass gradient runs seamlessly edge-to-edge */
+[data-asset-chat-background-dark="true"],
+[data-asset-chat-background-light="true"],
+[data-testid="conversation-panel-messages"] [style*="background-image"] {
+  display: none !important;
+  opacity: 0 !important;
+  background-image: none !important;
+}
+
+/* Top conversation header */
+#main header,
+[data-testid="conversation-header"] {
+  background: rgba(5, 20, 15, 0.96) !important;
+  backdrop-filter: blur(18px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+  border-top: none !important;
+  border-bottom: 1px solid rgba(52, 211, 153, 0.12) !important;
+  box-shadow: none !important;
+}
+
+/* Bottom composer bar & footer — NO stray top seam line */
+#main footer,
+[data-testid="conversation-compose-box"],
+[data-testid="compose-box"],
+footer {
+  background: rgba(5, 20, 15, 0.96) !important;
+  background-color: rgba(5, 20, 15, 0.96) !important;
+  backdrop-filter: blur(18px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+  border: none !important;
+  border-top: none !important;
+  border-top-width: 0 !important;
+  border-top-color: transparent !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+/* Kill any pseudo-element rule/seam above the "The sender won't see..." banner */
+#main footer::before,
+#main footer::after,
+[data-testid="conversation-compose-box"]::before,
+[data-testid="conversation-compose-box"]::after,
+[data-testid="compose-box"]::before,
+[data-testid="compose-box"]::after,
+#main footer > div::before,
+#main footer > div::after {
+  content: none !important;
+  display: none !important;
+  border: none !important;
+  background: transparent !important;
+  height: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Composer wrappers & trust/read-receipt notice banners inside #main — seamless glass */
+#main footer > div,
+#main footer > div > div,
+#main footer [data-testid="compose-box"],
+#main footer [data-testid="conversation-compose-box"],
+#main [data-testid="conversation-panel-wrapper"] > div:last-child,
+#main [data-testid="trust-signal"],
+#main [data-testid="conversation-notice"],
+#main [data-testid="read-receipt-notice"],
+#main [data-testid*="notice" i],
+#main [data-testid*="banner" i],
+#main [role="region"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-top: 0 !important;
+  border-top-width: 0 !important;
+  border-top-color: transparent !important;
+  border-bottom-color: transparent !important;
+  box-shadow: none !important;
+}
+#main [data-testid="trust-signal"],
+#main [role="region"] {
+  padding-top: 12px !important;
+  overflow: visible !important;
+}
+
+/* Style the outer composer pill wrapper; keep editable text area transparent so "Type a message" never clips */
+[data-testid="conversation-compose-box-input"],
+#main footer form > div > div {
+  background: #0a251c !important;
+  background-color: #0a251c !important;
+  border-radius: 22px !important;
+}
+
+#main footer div[contenteditable="true"],
+#main footer [role="textbox"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: #ecfdf5 !important;
+  -webkit-text-fill-color: #ecfdf5 !important;
+  caret-color: #34d399 !important;
+}
+
+/* Glassy emerald chat bubbles */
+.message-in > div > div,
+[data-testid="msg-container"].message-in {
+  background: rgba(10, 38, 28, 0.86) !important;
+  backdrop-filter: blur(18px) saturate(150%) !important;
+  border: 1px solid rgba(110, 231, 183, 0.20) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.30) !important;
+  border-radius: 16px !important;
+  color: #ecfdf5 !important;
+}
+
+.message-out > div > div,
+[data-testid="msg-container"].message-out {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.86), rgba(5, 150, 105, 0.84)) !important;
+  backdrop-filter: blur(18px) saturate(150%) !important;
+  border: 1px solid rgba(167, 243, 208, 0.30) !important;
+  box-shadow: 0 10px 26px rgba(16, 185, 129, 0.24) !important;
+  border-radius: 16px !important;
+  color: #ffffff !important;
+}
+
+.message-in span,
+.message-out span,
+.message-in .selectable-text,
+.message-out .selectable-text {
+  color: #ecfdf5 !important;
+}
+
+span[data-icon="tail-in"],
+span[data-icon="tail-out"] {
+  display: none !important;
+}
+
+/* Thin Mac-style scrollbars */
+::-webkit-scrollbar { width: 6px !important; height: 6px !important; }
+::-webkit-scrollbar-thumb {
+  background: rgba(52, 211, 153, 0.28) !important;
+  border-radius: 999px !important;
+}
+::-webkit-scrollbar-track { background: transparent !important; }
