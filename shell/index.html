@@ -19,20 +19,21 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg: linear-gradient(135deg, #d8e9ff 0%, #eef5ff 50%, #dceaff 100%);
-      --rail: rgba(244, 248, 255, 0.88);
-      --top: rgba(244, 248, 255, 0.92);
-      --card: rgba(255, 255, 255, 0.78);
-      --card-hover: rgba(255, 255, 255, 0.96);
-      --line: rgba(37, 99, 235, 0.14);
-      --text: #0f172a;
-      --muted: #475569;
-      --accent: #2563eb;
+      /* v1.0.8 — pure icy sky-blue (zero lavender/purple undertone) */
+      --bg: linear-gradient(135deg, #d6ecf8 0%, #eef8fd 50%, #d9eef9 100%);
+      --rail: rgba(232, 244, 251, 0.90);
+      --top: rgba(232, 244, 251, 0.94);
+      --card: rgba(255, 255, 255, 0.80);
+      --card-hover: rgba(255, 255, 255, 0.97);
+      --line: rgba(2, 132, 199, 0.14);
+      --text: #0c2336;
+      --muted: #3b556b;
+      --accent: #0284c7;
       --accent-2: #0ea5e9;
-      --accent-grad: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
-      --accent-soft: rgba(37, 99, 235, 0.11);
-      --orb: radial-gradient(circle at 30% 26%, #e0f2fe 0%, #38bdf8 26%, #2563eb 62%, #1e3a8a 100%);
-      --shadow: 0 8px 22px rgba(37, 99, 235, 0.24);
+      --accent-grad: linear-gradient(135deg, #0284c7 0%, #0ea5e9 100%);
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --orb: radial-gradient(circle at 30% 26%, #e0f2fe 0%, #38bdf8 26%, #0284c7 62%, #075985 100%);
+      --shadow: 0 8px 22px rgba(2, 132, 199, 0.24);
     }
 
     html[data-theme="dark"] {
@@ -107,7 +108,7 @@
       height: 20px;
       border-radius: 50%;
       background: var(--orb);
-      box-shadow: 0 0 14px rgba(37, 99, 235, 0.38);
+      box-shadow: 0 0 14px rgba(2, 132, 199, 0.38);
       animation: orbBreathe 4.2s ease-in-out infinite;
     }
     .pill, .acc-item, .foot-btn, .add-btn, .primary-btn {
@@ -150,7 +151,7 @@
       width: auto;
       line-height: 1;
       cursor: pointer;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 3px 10px rgba(37, 99, 235, 0.08);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.85), 0 3px 10px rgba(2, 132, 199, 0.08);
     }
     .pill .icon-svg,
     .pill svg {
@@ -177,8 +178,8 @@
       box-shadow: inset 0 1px 0 rgba(209,250,229,0.22), 0 4px 14px rgba(0,0,0,0.28);
     }
     .pill:hover {
-      background: linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(219,234,254,0.72) 100%);
-      box-shadow: inset 0 1px 0 #fff, 0 6px 16px rgba(37, 99, 235, 0.16);
+      background: linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(201,229,246,0.72) 100%);
+      box-shadow: inset 0 1px 0 #fff, 0 6px 16px rgba(2, 132, 199, 0.16);
       transform: translateY(-1px);
     }
     html[data-theme="dark"] .pill:hover {
@@ -188,13 +189,13 @@
     .pill.on {
       background:
         linear-gradient(180deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.06) 46%, rgba(255,255,255,0) 47%),
-        linear-gradient(135deg, #3b82f6 0%, #2563eb 52%, #0ea5e9 100%);
+        linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
       color: #fff;
       border-color: rgba(255, 255, 255, 0.62);
       box-shadow:
         inset 0 1.5px 0 rgba(255,255,255,0.92),
         inset 0 -8px 14px rgba(186,230,253,0.34),
-        0 10px 24px rgba(37, 99, 235, 0.34),
+        0 10px 24px rgba(2, 132, 199, 0.34),
         0 0 18px rgba(56, 189, 248, 0.24);
     }
     html[data-theme="dark"] .pill.on {
@@ -209,21 +210,50 @@
         0 0 18px rgba(52, 211, 153, 0.26);
     }
 
-    .traffic {
+    /* v1.0.8 — macOS traffic lights: ALWAYS LTR (red → yellow → green),
+       crisp solid dots at rest, dark glyphs fade in on group hover. */
+    .traffic,
+    .win-dots,
+    .lights {
       display: flex;
+      flex-direction: row;
+      direction: ltr !important;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       margin-inline-start: 6px;
     }
     .t-dot {
       width: 12px;
       height: 12px;
+      padding: 0;
       border-radius: 50%;
       border: 0;
       cursor: pointer;
-      transition: transform 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 0;
+      transition: transform 0.14s ease, filter 0.14s ease;
     }
-    .t-dot:hover { transform: scale(1.18); }
+    .t-dot svg {
+      width: 8px;
+      height: 8px;
+      display: block;
+      opacity: 0;
+      transition: opacity 0.16s ease;
+      pointer-events: none;
+      stroke: rgba(0, 0, 0, 0.58);
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+    }
+    .traffic:hover .t-dot svg,
+    .lights:hover .t-dot svg,
+    .win-dots:hover .t-dot svg,
+    .t-dot:focus-visible svg { opacity: 1; }
+    .t-dot:hover { transform: scale(1.12); }
+    .t-dot:active { transform: scale(0.95); }
     .t-dot.close { background: #ff5f57; }
     .t-dot.min { background: #febc2e; }
     .t-dot.max { background: #28c840; }
@@ -283,10 +313,10 @@
       cursor: pointer;
     }
     .acc-item:hover {
-      background: linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(219,234,254,0.62) 100%);
+      background: linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(203,229,245,0.62) 100%);
       border-color: rgba(255, 255, 255, 0.92);
       color: var(--text);
-      box-shadow: inset 0 1px 0 #fff, 0 8px 20px rgba(37, 99, 235, 0.12);
+      box-shadow: inset 0 1px 0 #fff, 0 8px 20px rgba(2, 132, 199, 0.12);
       transform: translateY(-1px);
     }
     html[data-theme="dark"] .acc-item:hover {
@@ -297,15 +327,15 @@
     }
     .acc-item.active {
       background:
-        radial-gradient(ellipse 110% 65% at 50% -10%, rgba(255,255,255,0.62) 0%, rgba(255,255,255,0.16) 52%, rgba(255,255,255,0) 56%),
-        linear-gradient(135deg, #3b82f6 0%, #2563eb 48%, #0284c7 100%);
+        radial-gradient(ellipse 110% 65% at 50% -10%, rgba(255,255,255,0.58) 0%, rgba(255,255,255,0.14) 52%, rgba(255,255,255,0) 56%),
+        linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
       border: 1px solid rgba(255, 255, 255, 0.68);
       color: #fff;
       box-shadow:
         inset 0 1.5px 0 rgba(255,255,255,0.95),
         inset 0 -10px 18px rgba(186,230,253,0.40),
-        0 12px 26px rgba(29, 78, 216, 0.38),
-        0 0 22px rgba(56, 189, 248, 0.28);
+        0 12px 26px rgba(2, 132, 199, 0.36),
+        0 0 22px rgba(56, 189, 248, 0.24);
     }
     html[data-theme="dark"] .acc-item.active {
       background:
@@ -418,7 +448,7 @@
       width: 100vw;
       height: 100vh;
       background: var(--bg) !important;
-      background-color: #eaf2fd;
+      background-color: #e3f1f9;
       display: none;
       align-items: center;
       justify-content: center;
@@ -487,21 +517,21 @@
       backdrop-filter: blur(10px) saturate(130%);
       -webkit-backdrop-filter: blur(10px) saturate(130%);
     }
-    html[data-theme="light"] .modal-overlay { background: rgba(219, 234, 254, 0.42); }
+    html[data-theme="light"] .modal-overlay { background: rgba(201, 229, 246, 0.45); }
     .modal-overlay.open { display: flex; }
     .modal-card {
       width: min(380px, 100%);
       padding: 22px 20px 18px;
       border-radius: 24px;
       background:
-        linear-gradient(180deg, rgba(255,255,255,0.86) 0%, rgba(239,246,255,0.78) 100%);
+        linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(227,241,249,0.80) 100%);
       border: 1px solid rgba(255, 255, 255, 0.90);
       box-shadow:
         inset 0 1px 0 #ffffff,
-        0 28px 70px rgba(30, 58, 138, 0.28);
+        0 28px 70px rgba(7, 89, 133, 0.26);
       backdrop-filter: blur(26px) saturate(170%);
       -webkit-backdrop-filter: blur(26px) saturate(170%);
-      color: #0f172a;
+      color: #0c2336;
       animation: panelIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
     html[data-theme="dark"] .modal-card {
@@ -524,7 +554,7 @@
       height: 28px;
       border-radius: 50%;
       background: var(--orb);
-      box-shadow: 0 0 16px rgba(37, 99, 235, 0.35);
+      box-shadow: 0 0 16px rgba(2, 132, 199, 0.35);
       flex: 0 0 auto;
     }
     html[data-theme="dark"] .modal-orb { box-shadow: 0 0 16px rgba(16, 185, 129, 0.42); }
@@ -590,7 +620,7 @@
       color: #ffffff;
       font-size: 0.82rem;
       font-weight: 700;
-      box-shadow: 0 12px 30px rgba(16, 185, 129, 0.32);
+      box-shadow: 0 12px 30px rgba(2, 132, 199, 0.30);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
@@ -601,7 +631,7 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <img class="orb-img brand-orb" src="../assets/icon.png" alt="WhatsApp Glass" style="width:22px;height:22px;border-radius:50%;display:block;object-fit:cover;clip-path:circle(35% at 50% 50%);transform:scale(1.42);filter:drop-shadow(0 1px 4px rgba(37,99,235,0.45))" />
+      <img class="orb-img brand-orb" src="../assets/icon.png" alt="WhatsApp Glass" style="width:22px;height:22px;border-radius:50%;display:block;object-fit:cover;clip-path:circle(35% at 50% 50%);transform:scale(1.42);filter:drop-shadow(0 1px 4px rgba(2,132,199,0.45))" />
       <span>WhatsApp Glass</span>
     </div>
 
@@ -614,10 +644,16 @@
       <button class="pill" id="reloadBtn" type="button" title="Reload">
         <svg class="icon-svg" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6L20 8.5"/><path d="M20 4v4.5h-4.5"/></svg>
       </button>
-      <div class="traffic">
-        <button class="t-dot min" id="minBtn" title="Minimize"></button>
-        <button class="t-dot max" id="maxBtn" title="Maximize"></button>
-        <button class="t-dot close" id="closeBtn" title="Hide to Tray"></button>
+      <div class="traffic win-dots lights" dir="ltr">
+        <button class="t-dot close" id="closeBtn" type="button" title="Close" aria-label="Close">
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.1 3.1 L8.9 8.9 M8.9 3.1 L3.1 8.9"/></svg>
+        </button>
+        <button class="t-dot min" id="minBtn" type="button" title="Minimize" aria-label="Minimize">
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.7 6 H9.3"/></svg>
+        </button>
+        <button class="t-dot max" id="maxBtn" type="button" title="Maximize" aria-label="Maximize">
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.2 2.7 H9.3 V4.8 M9.3 2.7 L6.5 5.5 M4.8 9.3 H2.7 V7.2 M2.7 9.3 L5.5 6.5"/></svg>
+        </button>
       </div>
     </div>
   </header>
@@ -651,7 +687,7 @@
 
   <div class="lock-screen" id="lockScreen">
     <div class="lock-card">
-      <img class="orb-img lock-orb" src="../assets/icon.png" alt="WhatsApp Glass" style="width:56px;height:56px;border-radius:50%;display:block;margin:0 auto;object-fit:cover;clip-path:circle(35% at 50% 50%);transform:scale(1.42);filter:drop-shadow(0 6px 16px rgba(37,99,235,0.40))" />
+      <img class="orb-img lock-orb" src="../assets/icon.png" alt="WhatsApp Glass" style="width:56px;height:56px;border-radius:50%;display:block;margin:0 auto;object-fit:cover;clip-path:circle(35% at 50% 50%);transform:scale(1.42);filter:drop-shadow(0 6px 16px rgba(2,132,199,0.40))" />
       <h2 id="lockTitle" data-i18n="lockTitle">WhatsApp Glass قفل است</h2>
       <p id="lockSub" data-i18n="lockSub">رمز عبور برنامه را وارد کنید</p>
       <input class="pin-input" id="pinInput" type="password" placeholder="••••" />
