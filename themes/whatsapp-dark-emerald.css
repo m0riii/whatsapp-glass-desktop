@@ -794,3 +794,13 @@ section[data-testid="intro-panel"] > div:first-child [role="button"] * {
   border-radius: 0 !important;
   box-shadow: none !important;
 }
+
+/* Outer row wrappers that contain the real pill stay clear in every state (hover/selected) */
+#pane-side [aria-selected="true"] > div:not([data-testid="cell-frame-container"]),
+#pane-side [role="listitem"] > div:has([data-testid="cell-frame-container"]),
+#pane-side [role="listitem"] > div > div:has([data-testid="cell-frame-container"]) {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
