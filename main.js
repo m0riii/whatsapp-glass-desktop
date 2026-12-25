@@ -194,17 +194,71 @@ function injectThemeIntoView(accId) {
   return next.catch(() => {});
 }
 
+function getAttachedViews() {
+  if (!mainWindow || mainWindow.isDestroyed()) return [];
+  try {
+    return typeof mainWindow.getBrowserViews === "function"
+      ? mainWindow.getBrowserViews()
+      : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+/**
+ * Full-window lock: Electron paints a BrowserView ABOVE every DOM node of its
+ * BrowserWindow, so a lock screen inside shell/index.html can never cover
+ * WhatsApp Web on its own. While locked we therefore detach the view from the
+ * window (and collapse its bounds as a fallback) so only the lock screen shows.
+ */
+function detachAllViews() {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  views.forEach((v) => {
+    try {
+      if (!v.webContents.isDestroyed()) {
+        v.setBounds({ x: 0, y: 0, width: 0, height: 0 });
+        v.setAutoResize({ width: false, height: false });
+      }
+    } catch (e) {}
+    try {
+      mainWindow.removeBrowserView(v);
+    } catch (e) {}
+  });
+  try {
+    if (typeof mainWindow.setBrowserView === "function") {
+      mainWindow.setBrowserView(null);
+    }
+  } catch (e) {}
+}
+
 function layoutActiveView() {
   if (!mainWindow || mainWindow.isDestroyed()) return;
   const activeView = views.get(config.activeAccountId);
+
+  // While locked, never re-attach any view (also covers resize / account:switch).
+  if (isLocked) {
+    detachAllViews();
+    return;
+  }
+
+  const attached = getAttachedViews();
   views.forEach((v, id) => {
-    if (id !== config.activeAccountId || isLocked) {
-      mainWindow.removeBrowserView(v);
+    if (id !== config.activeAccountId) {
+      try {
+        if (attached.includes(v)) mainWindow.removeBrowserView(v);
+      } catch (e) {}
     }
   });
-  if (!activeView || isLocked) return;
+  if (!activeView) return;
 
-  mainWindow.addBrowserView(activeView);
+  try {
+    if (!getAttachedViews().includes(activeView)) {
+      mainWindow.addBrowserView(activeView);
+    } else if (typeof mainWindow.setTopBrowserView === "function") {
+      mainWindow.setTopBrowserView(activeView);
+    }
+  } catch (e) {}
+
   const [w, h] = mainWindow.getContentSize();
   // RTL layout: Mac glass rail sits on the right side
   activeView.setBounds({
@@ -333,6 +387,7 @@ function createTray() {
       click: () => {
         if (config.pinHash) {
           isLocked = true;
+          detachAllViews();
           layoutActiveView();
           if (mainWindow) mainWindow.webContents.send("state:lock", true);
         }
@@ -461,6 +516,7 @@ ipcMain.handle("pin:set", (_ev, pin) => {
 ipcMain.handle("pin:lock", () => {
   if (!config.pinHash) return false;
   isLocked = true;
+  detachAllViews();
   layoutActiveView();
   return true;
 });
