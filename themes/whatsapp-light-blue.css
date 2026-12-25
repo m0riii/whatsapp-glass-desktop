@@ -474,7 +474,9 @@ textarea::placeholder {
   color: #0c2336 !important;
 }
 
-/* Active filter chip: glossy royal blue + white text/icon */
+/* v1.0.10 — Active filter chip: Approved Option 3 (Calm Icy Glass)
+   calm icy fill #d4ecfa + bold #0369a1 text + ultra-subtle white rim.
+   ZERO heavy dark-blue gradient, ZERO dark inner bottom shadow. */
 #side [role="tablist"] button[aria-selected="true"],
 #side [role="tablist"] button[aria-pressed="true"],
 #side [role="tablist"] button[data-active="true"],
@@ -483,17 +485,13 @@ textarea::placeholder {
 [data-testid="chat-list-filters"] button[aria-pressed="true"],
 [data-testid="chat-list-filters"] button[aria-selected="true"],
 #side button[aria-pressed="true"] {
-  background:
-    radial-gradient(120% 90% at 50% -10%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.10) 40%, rgba(255, 255, 255, 0) 60%),
-    linear-gradient(140deg, #0ea5e9 0%, #0284c7 100%) !important;
-  background-color: #0284c7 !important;
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.65) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    inset 0 -2px 4px rgba(6, 20, 31, 0.20),
-    0 4px 12px rgba(2, 132, 199, 0.35) !important;
+  background: #d4ecfa !important;
+  background-color: #d4ecfa !important;
+  background-image: none !important;
+  color: #0369a1 !important;
+  -webkit-text-fill-color: #0369a1 !important;
+  border: 1px solid rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 1px 3px rgba(2, 132, 199, 0.08) !important;
 }
 #side [role="tablist"] button[aria-selected="true"] *,
 #side [role="tablist"] button[aria-pressed="true"] *,
@@ -503,8 +501,8 @@ textarea::placeholder {
 [data-testid="chat-list-filters"] button[aria-pressed="true"] *,
 [data-testid="chat-list-filters"] button[aria-selected="true"] *,
 #side button[aria-pressed="true"] * {
-  color: #ffffff !important;
-  -webkit-text-fill-color: #ffffff !important;
+  color: #0369a1 !important;
+  -webkit-text-fill-color: #0369a1 !important;
   background: transparent !important;
   background-color: transparent !important;
   border: 0 !important;
@@ -518,7 +516,7 @@ textarea::placeholder {
 #side [data-testid="chat-list-filters"] button[aria-pressed="true"] svg,
 #side [data-testid="chat-list-filters"] button[aria-selected="true"] svg,
 #side button[aria-pressed="true"] svg {
-  color: #ffffff !important;
+  color: #0369a1 !important;
 }
 
 /* Chat row hover & active — soft sky-blue tint, crisp readable text */
@@ -1263,5 +1261,49 @@ section[data-testid="intro-panel"] {
 .message-out [data-icon="msg-dblcheck"][aria-label*="read" i] svg path,
 .message-out [data-icon="msg-dblcheck-ack"] svg path,
 .message-out [data-testid="msg-dblcheck-ack"] svg path {
+  fill: #0284c7 !important;
+}
+
+/* ================================================================
+   v1.0.10 — RAZOR-SHARP READ DOUBLE-CHECK (✓✓) #0284c7
+   no blurry filter / shadow, geometric precision, slight 1.06 scale
+   ================================================================ */
+[data-icon="msg-dblcheck"][aria-label*="read" i],
+[data-icon="msg-dblcheck"][aria-label*="read" i] svg,
+[data-icon="msg-dblcheck"][aria-label*="read" i] svg path,
+[data-testid="msg-dblcheck"][aria-label*="read" i],
+[data-testid="msg-dblcheck"][aria-label*="read" i] svg,
+[data-testid="msg-dblcheck"][aria-label*="read" i] svg path,
+[data-icon="msg-dblcheck-ack"],
+[data-icon="msg-dblcheck-ack"] svg,
+[data-icon="msg-dblcheck-ack"] svg path,
+[data-testid="msg-dblcheck-ack"],
+[data-testid="msg-dblcheck-ack"] svg,
+[data-testid="msg-dblcheck-ack"] svg path,
+.message-out [data-icon="msg-dblcheck"][aria-label*="read" i] svg path,
+.message-out [data-icon="msg-dblcheck-ack"] svg path,
+.message-out [data-testid="msg-dblcheck-ack"] svg path,
+.message-out [aria-label*="Read" i] svg,
+.message-out [aria-label*="Read" i] svg path,
+.message-out svg[aria-label*="Read" i],
+.message-out svg[aria-label*="Read" i] path {
+  shape-rendering: geometricPrecision !important;
+  filter: none !important;
+  box-shadow: none !important;
+  color: #0284c7 !important;
+  -webkit-text-fill-color: #0284c7 !important;
+}
+[data-icon="msg-dblcheck"][aria-label*="read" i] svg,
+[data-testid="msg-dblcheck"][aria-label*="read" i] svg,
+[data-icon="msg-dblcheck-ack"] svg,
+[data-testid="msg-dblcheck-ack"] svg,
+.message-out [aria-label*="Read" i] svg,
+.message-out svg[aria-label*="Read" i] {
+  transform: scale(1.06);
+  transform-origin: 50% 50%;
+  overflow: visible;
+}
+.message-out [aria-label*="Read" i] svg path,
+.message-out svg[aria-label*="Read" i] path {
   fill: #0284c7 !important;
 }
