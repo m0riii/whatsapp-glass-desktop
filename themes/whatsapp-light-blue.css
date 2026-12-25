@@ -26,10 +26,10 @@ body.dark,
   --WDS-accent-emphasized: #1d4ed8 !important;
   --WDS-persistent-activity-indicator: #2563eb !important;
   --WDS-systems-bubble-surface-incoming: rgba(255, 255, 255, 0.90) !important;
-  --WDS-systems-bubble-surface-outgoing: #2563eb !important;
+  --WDS-systems-bubble-surface-outgoing: #dbeafe !important;
   --WDS-systems-bubble-surface-system: rgba(219, 234, 254, 0.85) !important;
   --WDS-systems-bubble-content-incoming: #0f172a !important;
-  --WDS-systems-bubble-content-outgoing: #ffffff !important;
+  --WDS-systems-bubble-content-outgoing: #0f172a !important;
   --WDS-lines-divider: rgba(37, 99, 235, 0.12) !important;
   --WDS-persistent-always-branded: #2563eb !important;
 
@@ -49,14 +49,15 @@ body.dark,
   --WDS-systems-chat-background-wallpaper: transparent !important;
   --incoming-background: rgba(255, 255, 255, 0.92) !important;
   --incoming-background-deeper: #e0ecff !important;
-  --outgoing-background: #2563eb !important;
-  --outgoing-background-deeper: #1d4ed8 !important;
+  --outgoing-background: #dbeafe !important;
+  --outgoing-background-deeper: #cfe3fd !important;
+  --outgoing-background-rgb: 219, 234, 254 !important;
   --primary: #0f172a !important;
   --primary-strong: #0f172a !important;
   --primary-stronger: #020617 !important;
   --secondary: #475569 !important;
   --secondary-lighter: #64748b !important;
-  --bubble-meta: rgba(255, 255, 255, 0.82) !important;
+  --bubble-meta: #475569 !important;
   --teal: #2563eb !important;
   --teal-lighter: #0ea5e9 !important;
   --teal-hover: #1d4ed8 !important;
@@ -70,9 +71,9 @@ body.dark,
   --button-round-background: #2563eb !important;
   --badge-pending: #0ea5e9 !important;
   --icon: #334155 !important;
-  --icon-ack: #0ea5e9 !important;
-  --ack-blue: #0ea5e9 !important;
-  --WDS-content-action-default-read: #0ea5e9 !important;
+  --icon-ack: #0284c7 !important;
+  --ack-blue: #0284c7 !important;
+  --WDS-content-action-default-read: #0284c7 !important;
   --icon-high-emphasis: #0f172a !important;
   --icon-lighter: #64748b !important;
   --icon-fixed: #2563eb !important;
@@ -665,22 +666,43 @@ button[title*="New chat" i] svg,
 
 .message-out > div > div,
 [data-testid="msg-container"].message-out {
-  background: linear-gradient(135deg, #2563eb, #0ea5e9) !important;
-  border: 1px solid rgba(255, 255, 255, 0.30) !important;
-  box-shadow: 0 8px 22px rgba(37, 99, 235, 0.22) !important;
+  background: linear-gradient(180deg, #e0eeff 0%, #d4e6fd 100%) !important;
+  border: 1px solid rgba(59, 130, 246, 0.18) !important;
+  box-shadow: 0 6px 18px rgba(30, 58, 138, 0.10) !important;
   border-radius: 16px !important;
-  color: #ffffff !important;
+  color: #0f172a !important;
+  backdrop-filter: blur(18px) saturate(150%) !important;
 }
 
+/* v1.0.6 — soft pastel sky-blue outgoing bubbles: crisp navy text */
 .message-out .selectable-text,
 .message-out span[dir],
 .message-out span {
-  color: #ffffff !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+}
+/* Timestamps, "You deleted this message" note and crossed-circle icon: muted slate */
+.message-out [data-testid="msg-meta"],
+.message-out [data-testid="msg-meta"] *,
+.message-out [data-icon="msg-time"],
+.message-out [data-icon="msg-time"] *,
+.message-out [data-icon="recalled"],
+.message-out [data-icon="recalled"] *,
+.message-out [data-icon="msg-deleted"],
+.message-out [data-icon="msg-deleted"] *,
+.message-out span[aria-label*="deleted" i],
+.message-out span[aria-label*="deleted" i] *,
+.message-out em,
+.message-out i,
+.message-out .italic {
+  color: #475569 !important;
+  -webkit-text-fill-color: #475569 !important;
 }
 .message-out svg,
 .message-out svg path,
 .message-out [data-icon] {
-  color: #ffffff !important;
+  color: #475569 !important;
+  -webkit-text-fill-color: #475569 !important;
 }
 
 /* System info banners & date chips */
@@ -842,7 +864,9 @@ span[data-icon="tail-out"] {
   box-shadow: none !important;
 }
 
-/* --- Empty state: airy ice-blue canvas + white glass card + soft sky-blue Go to Calls --- */
+/* --- Empty state: airy ice-blue canvas + white glass card + soft sky-blue buttons ---
+   v1.0.6: exclude the call action tile group (Start call / New call link / Call a
+   number) so those native circular tiles are not turned into mismatched ovals. --- */
 section[data-testid="intro-panel"] {
   background: transparent !important;
   background-color: transparent !important;
@@ -857,8 +881,8 @@ section[data-testid="intro-panel"] > div:first-child:not([data-testid="intro-pan
   backdrop-filter: blur(20px) saturate(150%) !important;
   -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
 }
-section[data-testid="intro-panel"] > div:first-child button,
-section[data-testid="intro-panel"] > div:first-child [role="button"] {
+section[data-testid="intro-panel"] > div:first-child button:not([data-testid="intro-panel-empty-state-action-tile-group"] *),
+section[data-testid="intro-panel"] > div:first-child [role="button"]:not([data-testid="intro-panel-empty-state-action-tile-group"] *) {
   background:
     radial-gradient(120% 90% at 50% -10%, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0.18) 42%, rgba(255,255,255,0) 62%),
     linear-gradient(135deg, #7dd3fc 0%, #38bdf8 42%, #0ea5e9 78%, #2563eb 100%) !important;
@@ -872,14 +896,14 @@ section[data-testid="intro-panel"] > div:first-child [role="button"] {
     0 8px 20px rgba(14, 165, 233, 0.32) !important;
   font-weight: 700 !important;
 }
-section[data-testid="intro-panel"] > div:first-child button *,
-section[data-testid="intro-panel"] > div:first-child [role="button"] * {
+section[data-testid="intro-panel"] > div:first-child button:not([data-testid="intro-panel-empty-state-action-tile-group"] *) *,
+section[data-testid="intro-panel"] > div:first-child [role="button"]:not([data-testid="intro-panel-empty-state-action-tile-group"] *) * {
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   background: transparent !important;
 }
 
-/* --- Read checkmarks (✓✓) bright sky-blue only when READ; delivered ticks stay muted --- */
+/* --- Read checkmarks (✓✓) bright sky-blue #0284c7 only when READ; delivered ticks stay muted --- */
 [aria-label*="Read" i] svg,
 [aria-label*="Read" i] svg path,
 [aria-label*="Seen" i] svg,
@@ -891,14 +915,15 @@ section[data-testid="intro-panel"] > div:first-child [role="button"] * {
 [data-icon="msg-dblcheck-ack"] svg,
 [data-icon="msg-dblcheck-ack"] svg path,
 [data-testid="msg-dblcheck"] path[fill="#0ea5e9"] {
-  color: #0ea5e9 !important;
-  -webkit-text-fill-color: #0ea5e9 !important;
+  color: #0284c7 !important;
+  -webkit-text-fill-color: #0284c7 !important;
 }
 [aria-label*="Read" i] svg path,
 [aria-label*="Seen" i] svg path,
 [data-testid="msg-dblcheck-ack"] svg path,
 [data-icon="msg-dblcheck-ack"] svg path {
-  fill: #0ea5e9 !important;
+  fill: #0284c7 !important;
+  color: #0284c7 !important;
 }
 
 /* Outer row wrappers that contain the real pill stay clear in every state (hover/selected) */
@@ -909,4 +934,72 @@ section[data-testid="intro-panel"] > div:first-child [role="button"] * {
   background-color: transparent !important;
   border-radius: 0 !important;
   box-shadow: none !important;
+}
+
+/* ================================================================
+   v1.0.6 — Filter row no-clip + no square corners behind chat pill
+   ================================================================ */
+
+/* --- Filter pill row (All, Unread, ...): room for the top/bottom glow --- */
+#side [role="tablist"],
+#side [data-testid="chat-list-filters"],
+[data-testid="chat-list-filters"] {
+  padding: 6px 4px !important;
+  overflow: visible !important;
+  overflow-y: visible !important;
+  overflow-x: visible !important;
+  min-height: 44px !important;
+  height: auto !important;
+  align-items: center !important;
+}
+#side div[role="tablist"],
+#side div[role="tablist"] > div,
+#side [data-testid="chat-list-filters"] > div {
+  overflow: visible !important;
+  overflow-y: visible !important;
+  height: auto !important;
+  min-height: 0 !important;
+  align-items: center !important;
+}
+#side [role="tablist"] button,
+#side [data-testid="chat-list-filters"] button,
+[data-testid="chat-list-filters"] button {
+  flex-shrink: 0 !important;
+}
+
+/* --- Chat rows: WhatsApp's own hover/active background is a full-width rectangle
+   behind our rounded pill, so its square corners peek out at the row edges.
+   Make the row/listitem/wrapper layers transparent in every state; the pill
+   background lives ONLY on [data-testid="cell-frame-container"]. --- */
+#pane-side {
+  --background-default-hover: transparent !important;
+  --background-default-active: transparent !important;
+}
+#pane-side [role="row"],
+#pane-side [role="row"]:hover,
+#pane-side [role="row"] > div:not([data-testid="cell-frame-container"]),
+#pane-side [role="listitem"],
+#pane-side [role="listitem"]:hover,
+#pane-side [role="listitem"] > div:not([data-testid="cell-frame-container"]),
+#pane-side [role="listitem"] > div > div:not([data-testid="cell-frame-container"]):not(:has([data-testid="cell-frame-container"])) {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Re-assert the single sleek pill (after the transparent reset above) */
+#pane-side [data-testid="cell-frame-container"] {
+  border-radius: 14px !important;
+  margin: 2px 8px !important;
+}
+#pane-side [data-testid="cell-frame-container"]:hover {
+  background: linear-gradient(180deg, rgba(37, 99, 235, 0.10) 0%, rgba(37, 99, 235, 0.06) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+#pane-side [aria-selected="true"] [data-testid="cell-frame-container"],
+#pane-side [data-testid="cell-frame-container"][aria-selected="true"] {
+  background: linear-gradient(180deg, rgba(37, 99, 235, 0.16) 0%, rgba(37, 99, 235, 0.10) 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 4px 14px rgba(30, 58, 138, 0.10) !important;
 }
