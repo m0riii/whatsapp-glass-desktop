@@ -1,4 +1,4 @@
-/* WhatsApp Web — Pure Icy Sky-Blue Glass Theme v1.0.8
+/* WhatsApp Web — Pure Icy Sky-Blue Glass Theme v1.0.9
    (2026 WDS + Legacy Full Override · Light Mode Hardened · ZERO lavender/purple) */
 :root,
 :root.dark,
@@ -1212,4 +1212,56 @@ button[aria-label*="New chat" i] svg,
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   background: transparent !important;
+}
+
+/* ================================================================
+   v1.0.9 — Minimalist seamless doodle wallpaper (crisp inline SVG tile, 320px)
+   + approved Option 1 read checkmarks: bright azure #0284c7 (READ only)
+   ================================================================ */
+#main,
+[data-testid="conversation-panel-wrapper"],
+[data-testid="conversation-panel-body"],
+section[data-testid="intro-panel"] {
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%22320%22%20height=%22320%22%20viewBox=%220%200%20320%20320%22%3E%3Cg%20fill='none'%20stroke='%23b8daf2'%20stroke-opacity='1'%20stroke-width='1.35'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20transform=%22translate%2852%2046%29%20rotate%28-8%29%22%20d=%22M-19,-14%20h30%20a5,5%200%200%201%205,5%20v13%20a5,5%200%200%201%20-5,5%20h-17%20l-9,7%20v-7%20h-4%20a5,5%200%200%201%20-5,-5%20v-13%20a5,5%200%200%201%205,-5%20z%22/%3E%3Cpath%20transform=%22translate%28118%2040%29%20rotate%286%29%22%20d=%22M0,-11%20Q1.5,-1.5%2011,0%20Q1.5,1.5%200,11%20Q-1.5,1.5%20-11,0%20Q-1.5,-1.5%200,-11%20Z%22/%3E%3Cpath%20transform=%22translate%28250%2050%29%20rotate%2814%29%22%20d=%22M-16,1%20L16,-12%20L6,14%20L0,4%20Z%20M0,4%20L16,-12%22/%3E%3Cpath%20transform=%22translate%28176%20106%29%20rotate%2812%29%22%20d=%22M0,-14%20L3.5,-4.9%20L13.3,-4.3%20L5.7,1.9%20L8.2,11.3%20L0,6%20L-8.2,11.3%20L-5.7,1.9%20L-13.3,-4.3%20L-3.5,-4.9%20Z%22/%3E%3Cpath%20transform=%22translate%2858%20146%29%20rotate%28-6%29%22%20d=%22M-11,-3%20H7%20L5,8%20A4,4%200%200%201%201,11%20H-5%20A4,4%200%200%201%20-9,8%20Z%20M7,-0.5%20A4,4.8%200%200%201%207,8.5%20M-16,15%20H13%20M-4,-7%20c2,-2%200,-4%200,-6%20M1,-7%20c2,-2%200,-4%200,-6%20M6,-8%20c2,-2%200,-4%200,-6%22/%3E%3Cpath%20transform=%22translate%28252%20132%29%20rotate%289%29%22%20d=%22M0,11%20C-13,2%20-14,-8%20-6.5,-11%20C-2.5,-12.5%200,-9%200,-5.5%20C0,-9%202.5,-12.5%206.5,-11%20C14,-8%2013,2%200,11%20Z%22/%3E%3Cpath%20transform=%22translate%28150%20200%29%20rotate%28-8%29%22%20d=%22M-11,1%20A12,12%200%200%201%2011,1%20M-17,1%20h4%20a2,2%200%200%201%202,2%20v7%20a2,2%200%200%201%20-2,2%20h-2%20a2,2%200%200%201%20-2,-2%20z%20M17,1%20h-4%20a2,2%200%200%200%20-2,2%20v7%20a2,2%200%200%200%202,2%20h2%20a2,2%200%200%200%202,-2%20z%22/%3E%3Cpath%20transform=%22translate%28288%20198%29%20rotate%28-16%29%22%20d=%22M7.5,-11.8%20A14,14%200%201%200%207.5,11.8%20A12,12%200%200%201%207.5,-11.8%20Z%22/%3E%3Cpath%20transform=%22translate%28208%20240%29%20rotate%28-5%29%22%20d=%22M0,-11%20Q1.5,-1.5%2011,0%20Q1.5,1.5%200,11%20Q-1.5,1.5%20-11,0%20Q-1.5,-1.5%200,-11%20Z%22/%3E%3Cpath%20transform=%22translate%2866%20278%29%20rotate%280%29%22%20d=%22M-15,8%20h25%20a6,6%200%200%200%200,-12%20a9,9%200%200%200%20-16.4,-3.1%20a6.5,6.5%200%200%200%20-9.8,5.3%20a4.9,4.9%200%200%200%201.2,9.8%20z%22/%3E%3Cpath%20transform=%22translate%28128%20290%29%20rotate%28-8%29%22%20d=%22M0,-14%20L3.5,-4.9%20L13.3,-4.3%20L5.7,1.9%20L8.2,11.3%20L0,6%20L-8.2,11.3%20L-5.7,1.9%20L-13.3,-4.3%20L-3.5,-4.9%20Z%22/%3E%3Cpath%20transform=%22translate%28262%20294%29%20rotate%28-18%29%22%20d=%22M-16,1%20L16,-12%20L6,14%20L0,4%20Z%20M0,4%20L16,-12%22/%3E%3Cpath%20transform=%22translate%28246%20232%29%20rotate%287%29%22%20d=%22M-19,-14%20h30%20a5,5%200%200%201%205,5%20v13%20a5,5%200%200%201%20-5,5%20h-17%20l-9,7%20v-7%20h-4%20a5,5%200%200%201%20-5,-5%20v-13%20a5,5%200%200%201%205,-5%20z%22/%3E%3C/g%3E%3C/svg%3E") !important;
+  background-repeat: repeat !important;
+  background-size: 320px 320px !important;
+  background-position: 0 0 !important;
+  background-color: #e3f1f9 !important;
+}
+
+/* Hide WhatsApp's old inconsistent background asset layer: zero double-layering, zero half-cut doodles */
+[data-asset-chat-background-dark="true"],
+[data-asset-chat-background-light="true"],
+[data-testid="conversation-panel-messages"] [style*="background-image"] {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Read checkmarks (✓✓) — READ only, bright azure #0284c7; delivered ticks stay muted */
+[data-icon="msg-dblcheck"][aria-label*="read" i],
+[data-icon="msg-dblcheck"][aria-label*="read" i] svg,
+[data-icon="msg-dblcheck"][aria-label*="read" i] svg path,
+[data-testid="msg-dblcheck"][aria-label*="read" i],
+[data-testid="msg-dblcheck"][aria-label*="read" i] svg,
+[data-testid="msg-dblcheck"][aria-label*="read" i] svg path,
+[data-icon="msg-dblcheck-ack"],
+[data-icon="msg-dblcheck-ack"] svg,
+[data-icon="msg-dblcheck-ack"] svg path,
+[data-testid="msg-dblcheck-ack"],
+[data-testid="msg-dblcheck-ack"] svg,
+[data-testid="msg-dblcheck-ack"] svg path,
+.message-out [data-icon="msg-dblcheck"][aria-label*="read" i] svg path,
+.message-out [data-icon="msg-dblcheck-ack"] svg path,
+.message-out [data-testid="msg-dblcheck-ack"] svg path {
+  color: #0284c7 !important;
+  -webkit-text-fill-color: #0284c7 !important;
+}
+[data-icon="msg-dblcheck"][aria-label*="read" i] svg path,
+[data-testid="msg-dblcheck"][aria-label*="read" i] svg path,
+[data-icon="msg-dblcheck-ack"] svg path,
+[data-testid="msg-dblcheck-ack"] svg path,
+.message-out [data-icon="msg-dblcheck"][aria-label*="read" i] svg path,
+.message-out [data-icon="msg-dblcheck-ack"] svg path,
+.message-out [data-testid="msg-dblcheck-ack"] svg path {
+  fill: #0284c7 !important;
 }
