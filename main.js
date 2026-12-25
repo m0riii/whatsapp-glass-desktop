@@ -120,7 +120,7 @@ function buildThemeCSS(mode) {
         button[aria-label*="HD" i],
         button[title*="HD" i],
         div[aria-label*="HD" i] {
-          box-shadow: 0 0 0 2px ${mode === "dark" ? "#34d399" : "#2563eb"} !important;
+          box-shadow: 0 0 0 2px ${mode === "dark" ? "#34d399" : "#0284c7"} !important;
           border-radius: 999px !important;
         }
       `
@@ -321,7 +321,7 @@ function layoutActiveView() {
 
   // While locked, never re-attach any view (also covers resize / account:switch).
   if (isLocked) {
-    detachAllViews();
+    detachAllViewsNow();
     return;
   }
 
@@ -334,12 +334,6 @@ function layoutActiveView() {
     }
   });
   if (!activeView) return;
-
-  // Never attach a view while locked (even if called from a late timer/IPC).
-  if (isLocked) {
-    detachAllViews();
-    return;
-  }
 
   try {
     if (!getAttachedViews().includes(activeView)) {
@@ -360,7 +354,22 @@ function layoutActiveView() {
     width: Math.max(0, w - RAIL_WIDTH),
     height: Math.max(0, h - TOPBAR_HEIGHT)
   });
-  activeView.setAutoResize({ width: true, height: true });
+  // v1.0.8 — CRITICAL: manual bounds only. Auto-resize made the view stretch
+  // over the 228px sidebar on maximize and collapse to ~300px on unmaximize.
+  activeView.setAutoResize({ width: false, height: false });
+}
+
+// v1.0.8 — relayout helper: immediate pass + a 60 ms follow-up pass so Windows
+// finish-maximize / finish-restore / snap transitions always end with exact bounds.
+let relayoutTimer = null;
+function scheduleLayout() {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  layoutActiveView();
+  if (relayoutTimer) clearTimeout(relayoutTimer);
+  relayoutTimer = setTimeout(() => {
+    relayoutTimer = null;
+    if (!isLocked) layoutActiveView();
+  }, 60);
 }
 
 function updateTrayAndBadges() {
@@ -520,7 +529,7 @@ function createWindow() {
     minHeight: 620,
     frame: false,
     transparent: false,
-    backgroundColor: config.theme === "dark" ? "#030a08" : "#eaf2fd",
+    backgroundColor: config.theme === "dark" ? "#030a08" : "#e3f1f9",
     titleBarStyle: "hidden",
     icon: path.join(__dirname, "assets", "icon.png"),
     webPreferences: {
@@ -548,10 +557,19 @@ function createWindow() {
     layoutActiveView();
   });
 
-  mainWindow.on("resize", layoutActiveView);
+  // v1.0.8 — every window geometry event re-applies the manual BrowserView bounds
+  [
+    "resize",
+    "resized",
+    "maximize",
+    "unmaximize",
+    "restore",
+    "enter-full-screen",
+    "leave-full-screen"
+  ].forEach((ev) => mainWindow.on(ev, scheduleLayout));
   mainWindow.on("show", () => {
     if (isLocked) detachAllViews();
-    else layoutActiveView();
+    else scheduleLayout();
   });
   mainWindow.on("close", (ev) => {
     if (!isQuitting && config.minimizeToTray) {
@@ -594,7 +612,7 @@ ipcMain.handle("account:switch", (_ev, accId) => {
   if (views.has(accId)) {
     config.activeAccountId = accId;
     saveConfig();
-    layoutActiveView();
+    scheduleLayout();
   }
   return config.activeAccountId;
 });
@@ -607,11 +625,12 @@ ipcMain.handle("account:add", (_ev, name) => {
   config.activeAccountId = id;
   saveConfig();
   createAccountView(acc);
-  layoutActiveView();
+  scheduleLayout();
   return config;
 });
 
 ipcMain.handle("account:reload", () => {
+  if (isLocked) return;
   const v = views.get(config.activeAccountId);
   if (v && !v.webContents.isDestroyed()) {
     v.webContents.reload();
@@ -631,7 +650,7 @@ ipcMain.handle("pin:lock", () => {
 ipcMain.handle("pin:unlock", (_ev, pin) => {
   if (!config.pinHash || String(pin || "").trim() === config.pinHash) {
     isLocked = false;
-    layoutActiveView();
+    scheduleLayout();
     if (mainWindow && !mainWindow.isDestroyed()) {
       try {
         mainWindow.webContents.send("state:lock", false);
