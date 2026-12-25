@@ -210,35 +210,26 @@ button[aria-label="New chat"],
 #side button[title*="New chat" i],
 #side button[data-tab="2"] {
   background:
-    radial-gradient(120% 85% at 50% -8%, rgba(255,255,255,0.62) 0%, rgba(255,255,255,0.12) 38%, rgba(255,255,255,0) 58%),
-    linear-gradient(140deg, #6ee7b7 0%, #10b981 36%, #059669 72%, #065f46 100%) !important;
+    radial-gradient(110% 70% at 50% 0%, rgba(255,255,255,0.36) 0%, rgba(255,255,255,0.08) 38%, rgba(255,255,255,0) 60%),
+    linear-gradient(140deg, #34d399 0%, #059669 100%) !important;
   background-color: #059669 !important;
-  border: 1px solid rgba(209, 250, 229, 0.58) !important;
+  border: 1px solid rgba(209, 250, 229, 0.52) !important;
   border-radius: 999px !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.88),
-    inset 0 -2px 5px rgba(2, 44, 34, 0.45),
-    0 4px 14px rgba(16, 185, 129, 0.42),
-    0 0 18px rgba(52, 211, 153, 0.22) !important;
+  margin-top: 2px !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 2px 6px rgba(16,185,129,0.32) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
-  filter: saturate(112%) !important;
-  transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease, background 0.2s ease !important;
+  transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease !important;
 }
 button[aria-label="New chat"]:hover,
 #side header button[aria-label*="New chat" i]:hover,
 #side button[title*="New chat" i]:hover,
 #side button[data-tab="2"]:hover {
   background:
-    radial-gradient(120% 85% at 50% -8%, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0.18) 40%, rgba(255,255,255,0) 60%),
-    linear-gradient(140deg, #86efac 0%, #34d399 36%, #10b981 70%, #047857 100%) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    inset 0 -2px 5px rgba(2, 44, 34, 0.40),
-    0 8px 22px rgba(16, 185, 129, 0.55),
-    0 0 0 2px rgba(110, 231, 183, 0.35) !important;
+    radial-gradient(110% 70% at 50% 0%, rgba(255,255,255,0.46) 0%, rgba(255,255,255,0.10) 40%, rgba(255,255,255,0) 62%),
+    linear-gradient(140deg, #6ee7b7 0%, #10b981 48%, #059669 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.62), 0 3px 9px rgba(16,185,129,0.40) !important;
   transform: translateY(-1px) scale(1.03) !important;
-  filter: brightness(1.06) saturate(120%) !important;
 }
 button[aria-label="New chat"]:active,
 #side header button[aria-label*="New chat" i]:active,
@@ -246,8 +237,8 @@ button[aria-label="New chat"]:active,
 #side button[data-tab="2"]:active {
   transform: scale(0.95) !important;
   box-shadow:
-    inset 0 2px 5px rgba(2, 44, 34, 0.50),
-    0 2px 8px rgba(16, 185, 129, 0.35) !important;
+    inset 0 2px 4px rgba(2, 44, 34, 0.46),
+    0 1px 4px rgba(16, 185, 129, 0.30) !important;
 }
 button[aria-label="New chat"]:focus-visible,
 #side header button[aria-label*="New chat" i]:focus-visible,
@@ -991,6 +982,8 @@ button[title*="New chat" i],
   align-items: center !important;
   justify-content: center !important;
   padding: 0 !important;
+  margin-top: 2px !important;
+  border-radius: 999px !important;
   line-height: 0 !important;
 }
 button[aria-label="New chat"] > span,
@@ -1012,4 +1005,53 @@ button[aria-label*="New chat" i] svg,
   display: block !important;
   margin: 0 !important;
   transform: none !important;
+}
+
+
+/* ================================================================
+   v1.0.8 — Unread count badges in the chat list
+   Unmuted → vibrant RED (#ef4444) pill with bold white number
+   Muted   → slate GRAY (#64748b) pill with crisp white number
+   Scoped to badge elements only: checkmarks, pins, timestamps untouched.
+   ================================================================ */
+#pane-side [data-testid="icon-unread-count"],
+#pane-side [data-icon="unread-count"],
+#pane-side span[aria-label*="unread message" i]:not([role="button"]),
+#pane-side span[aria-label*="پیام خوانده‌نشده" i]:not([role="button"]),
+#side [data-testid="icon-unread-count"] {
+  background: #ef4444 !important;
+  background-color: #ef4444 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35) !important;
+  font-weight: 700 !important;
+}
+#pane-side [data-testid="icon-unread-count"] *,
+#pane-side [data-icon="unread-count"] *,
+#pane-side span[aria-label*="unread message" i]:not([role="button"]) *,
+#pane-side span[aria-label*="پیام خوانده‌نشده" i]:not([role="button"]) *,
+#side [data-testid="icon-unread-count"] * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border-radius: 999px !important;
+}
+
+/* Muted chats: the unread badge turns slate gray (row already shows the mute icon) */
+#pane-side :is([role="listitem"], [role="row"], [data-testid="cell-frame-container"]):has(:is([data-icon="muted"], [data-testid="muted"], [aria-label*="mute" i])) :is([data-testid="icon-unread-count"], [data-icon="unread-count"], span[aria-label*="unread message" i], span[aria-label*="پیام خوانده‌نشده" i]) {
+  background: #64748b !important;
+  background-color: #64748b !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35) !important;
+}
+#pane-side :is([role="listitem"], [role="row"], [data-testid="cell-frame-container"]):has(:is([data-icon="muted"], [data-testid="muted"], [aria-label*="mute" i])) :is([data-testid="icon-unread-count"], [data-icon="unread-count"], span[aria-label*="unread message" i], span[aria-label*="پیام خوانده‌نشده" i]) * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: transparent !important;
 }

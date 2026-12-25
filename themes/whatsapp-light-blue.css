@@ -1,5 +1,5 @@
-/* WhatsApp Web — Sky-White & Royal Blue Glass Theme v1.0.5
-   (2026 WDS + Legacy Full Override · Light Mode Hardened: no emerald/dark leaks) */
+/* WhatsApp Web — Pure Icy Sky-Blue Glass Theme v1.0.8
+   (2026 WDS + Legacy Full Override · Light Mode Hardened · ZERO lavender/purple) */
 :root,
 :root.dark,
 html,
@@ -12,90 +12,90 @@ body.dark,
   --wg-font: "VazirmatnGlass", "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 
   /* 2025/2026 WhatsApp Web WDS Design System Tokens */
-  --WDS-surface-default: #f3f8ff !important;
+  --WDS-surface-default: #e8f4fb !important;
   --WDS-surface-elevated-default: #ffffff !important;
-  --WDS-surface-elevated-wash-inset: #e8f1fe !important;
-  --WDS-surface-emphasized: #e3eeff !important;
-  --WDS-surface-highlight: rgba(37, 99, 235, 0.10) !important;
-  --WDS-surface-pressed: rgba(37, 99, 235, 0.16) !important;
-  --WDS-content-default: #0f172a !important;
-  --WDS-content-deemphasized: #475569 !important;
-  --WDS-content-action-default: #2563eb !important;
-  --WDS-content-action-emphasized: #1d4ed8 !important;
-  --WDS-accent: #2563eb !important;
-  --WDS-accent-emphasized: #1d4ed8 !important;
-  --WDS-persistent-activity-indicator: #2563eb !important;
+  --WDS-surface-elevated-wash-inset: #e8f4fb !important;
+  --WDS-surface-emphasized: #d9edf8 !important;
+  --WDS-surface-highlight: rgba(2, 132, 199, 0.10) !important;
+  --WDS-surface-pressed: rgba(2, 132, 199, 0.16) !important;
+  --WDS-content-default: #0c2336 !important;
+  --WDS-content-deemphasized: #3b556b !important;
+  --WDS-content-action-default: #0284c7 !important;
+  --WDS-content-action-emphasized: #0369a1 !important;
+  --WDS-accent: #0284c7 !important;
+  --WDS-accent-emphasized: #0369a1 !important;
+  --WDS-persistent-activity-indicator: #0284c7 !important;
   --WDS-systems-bubble-surface-incoming: rgba(255, 255, 255, 0.90) !important;
-  --WDS-systems-bubble-surface-outgoing: #dbeafe !important;
-  --WDS-systems-bubble-surface-system: rgba(219, 234, 254, 0.85) !important;
-  --WDS-systems-bubble-content-incoming: #0f172a !important;
-  --WDS-systems-bubble-content-outgoing: #0f172a !important;
-  --WDS-lines-divider: rgba(37, 99, 235, 0.12) !important;
-  --WDS-persistent-always-branded: #2563eb !important;
+  --WDS-systems-bubble-surface-outgoing: #c9e5f6 !important;
+  --WDS-systems-bubble-surface-system: rgba(201, 229, 246, 0.85) !important;
+  --WDS-systems-bubble-content-incoming: #0c2336 !important;
+  --WDS-systems-bubble-content-outgoing: #0c2336 !important;
+  --WDS-lines-divider: rgba(2, 132, 199, 0.12) !important;
+  --WDS-persistent-always-branded: #0284c7 !important;
 
   /* Legacy WhatsApp Web Tokens */
-  --app-background: #eaf2fd !important;
-  --app-background-stripe: #2563eb !important;
-  --background-default: #f3f8ff !important;
-  --background-default-hover: rgba(37, 99, 235, 0.08) !important;
-  --background-default-active: rgba(37, 99, 235, 0.14) !important;
-  --panel-header-background: rgba(244, 248, 255, 0.94) !important;
-  --panel-background: #f0f6ff !important;
-  --panel-background-colored: #2563eb !important;
-  --panel-background-deeper: #e4eefc !important;
-  --conversation-panel-background: #eef5ff !important;
-  --conversation-panel-border: rgba(37, 99, 235, 0.12) !important;
-  --chat-background: #eef5ff !important;
+  --app-background: #e3f1f9 !important;
+  --app-background-stripe: #0284c7 !important;
+  --background-default: #e8f4fb !important;
+  --background-default-hover: rgba(2, 132, 199, 0.08) !important;
+  --background-default-active: rgba(2, 132, 199, 0.14) !important;
+  --panel-header-background: rgba(232, 244, 251, 0.94) !important;
+  --panel-background: #e8f4fb !important;
+  --panel-background-colored: #0284c7 !important;
+  --panel-background-deeper: #dceef8 !important;
+  --conversation-panel-background: #e3f1f9 !important;
+  --conversation-panel-border: rgba(2, 132, 199, 0.12) !important;
+  --chat-background: #e3f1f9 !important;
   --WDS-systems-chat-background-wallpaper: transparent !important;
   --incoming-background: rgba(255, 255, 255, 0.92) !important;
-  --incoming-background-deeper: #e0ecff !important;
-  --outgoing-background: #dbeafe !important;
-  --outgoing-background-deeper: #cfe3fd !important;
-  --outgoing-background-rgb: 219, 234, 254 !important;
-  --primary: #0f172a !important;
-  --primary-strong: #0f172a !important;
-  --primary-stronger: #020617 !important;
-  --secondary: #475569 !important;
-  --secondary-lighter: #64748b !important;
-  --bubble-meta: #475569 !important;
-  --teal: #2563eb !important;
+  --incoming-background-deeper: #d9edf8 !important;
+  --outgoing-background: #c9e5f6 !important;
+  --outgoing-background-deeper: #bfe0f4 !important;
+  --outgoing-background-rgb: 201, 229, 246 !important;
+  --primary: #0c2336 !important;
+  --primary-strong: #0c2336 !important;
+  --primary-stronger: #06141f !important;
+  --secondary: #3b556b !important;
+  --secondary-lighter: #5b7387 !important;
+  --bubble-meta: #3b556b !important;
+  --teal: #0284c7 !important;
   --teal-lighter: #0ea5e9 !important;
-  --teal-hover: #1d4ed8 !important;
-  --unread-marker-background: #2563eb !important;
+  --teal-hover: #0369a1 !important;
+  --unread-marker-background: #0284c7 !important;
   --unread-marker-text: #ffffff !important;
-  --unread-timestamp: #2563eb !important;
-  --button-primary-background: #2563eb !important;
-  --button-primary-background-hover: #1d4ed8 !important;
+  --unread-timestamp: #0284c7 !important;
+  --button-primary-background: #0284c7 !important;
+  --button-primary-background-hover: #0369a1 !important;
   --button-primary: #ffffff !important;
-  --button-secondary: #2563eb !important;
-  --button-round-background: #2563eb !important;
+  --button-secondary: #0284c7 !important;
+  --button-round-background: #0284c7 !important;
   --badge-pending: #0ea5e9 !important;
-  --icon: #334155 !important;
+  --icon: #35526a !important;
   --icon-ack: #0284c7 !important;
   --ack-blue: #0284c7 !important;
   --WDS-content-action-default-read: #0284c7 !important;
-  --icon-high-emphasis: #0f172a !important;
-  --icon-lighter: #64748b !important;
-  --icon-fixed: #2563eb !important;
-  --link: #2563eb !important;
+  --icon-high-emphasis: #0c2336 !important;
+  --icon-lighter: #5b7387 !important;
+  --icon-fixed: #0284c7 !important;
+  --link: #0284c7 !important;
   --compose-input-background: rgba(255, 255, 255, 0.96) !important;
-  --compose-input-border: rgba(37, 99, 235, 0.16) !important;
-  --rich-text-panel-background: rgba(240, 246, 255, 0.94) !important;
+  --compose-input-border: rgba(2, 132, 199, 0.16) !important;
+  --rich-text-panel-background: rgba(232, 244, 251, 0.94) !important;
   --search-input-container-background: transparent !important;
   --search-input-background: transparent !important;
-  --border-list: rgba(37, 99, 235, 0.10) !important;
-  --border-panel: rgba(37, 99, 235, 0.12) !important;
-  --border-strong: rgba(37, 99, 235, 0.16) !important;
-  --startup-background: #eaf2fd !important;
-  --butterbar-default-background: #dbeafe !important;
-  --system-message-background: rgba(219, 234, 254, 0.92) !important;
-  --system-message-text: #1e3a8a !important;
-  --checkbox-background: #2563eb !important;
-  --filters-item-active-background: #2563eb !important;
+  --border-list: rgba(2, 132, 199, 0.10) !important;
+  --border-panel: rgba(2, 132, 199, 0.12) !important;
+  --border-strong: rgba(2, 132, 199, 0.16) !important;
+  --startup-background: #e3f1f9 !important;
+  --butterbar-default-background: #c9e5f6 !important;
+  --system-message-background: rgba(201, 229, 246, 0.92) !important;
+  --system-message-text: #0c4a6e !important;
+  --checkbox-background: #0284c7 !important;
+  --filters-item-active-background: #0284c7 !important;
   --filters-item-active-color: #ffffff !important;
   --filters-item-background: rgba(255, 255, 255, 0.85) !important;
-  --filters-item-color: #1e293b !important;
-  --navbar-background: #e8f1fe !important;
+  --filters-item-color: #0c2336 !important;
+  --navbar-background: #e8f4fb !important;
 }
 
 /* Global Vazirmatn font */
@@ -109,8 +109,8 @@ body,
 #app,
 .app-wrapper-web,
 .two {
-  background: linear-gradient(135deg, #e0edff 0%, #f4f8ff 48%, #dbeafe 100%) !important;
-  color: #0f172a !important;
+  background: linear-gradient(135deg, #d6ecf8 0%, #eef8fd 48%, #c9e5f6 100%) !important;
+  color: #0c2336 !important;
 }
 
 /* Left navigation rail (chat/status/channels icons + bottom Settings & profile) */
@@ -118,9 +118,9 @@ nav,
 [aria-label="Navigation"],
 [data-testid="navbar"],
 [data-testid="navbar-left"] {
-  background: rgba(245, 249, 255, 0.92) !important;
-  color: #334155 !important;
-  border-color: rgba(37, 99, 235, 0.12) !important;
+  background: rgba(232, 244, 251, 0.92) !important;
+  color: #35526a !important;
+  border-color: rgba(2, 132, 199, 0.12) !important;
 }
 
 /* Left icon rail & chat list panel */
@@ -130,16 +130,16 @@ header,
 [data-testid="chat-list"],
 [aria-label="Chat list"],
 [data-tab="3"]:not(input) {
-  background: rgba(245, 249, 255, 0.92) !important;
-  color: #0f172a !important;
-  border-color: rgba(37, 99, 235, 0.12) !important;
+  background: rgba(232, 244, 251, 0.92) !important;
+  color: #0c2336 !important;
+  border-color: rgba(2, 132, 199, 0.12) !important;
 }
 
 /* Chat list header: crisp dark-navy "WhatsApp" title + header controls */
 #side header,
 [data-testid="chatlist-header"] {
-  background: rgba(245, 249, 255, 0.92) !important;
-  color: #0f172a !important;
+  background: rgba(232, 244, 251, 0.92) !important;
+  color: #0c2336 !important;
   border-bottom: none !important;
   box-shadow: none !important;
 }
@@ -150,15 +150,15 @@ header,
 [data-testid="chatlist-header"] h1,
 [data-testid="chatlist-header"] span,
 [data-testid="chatlist-header"] div[dir="auto"] {
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
+  color: #0c2336 !important;
+  -webkit-text-fill-color: #0c2336 !important;
 }
 
 /* Main conversation area — airy ice-blue base, zero warm beige, zero dark blocks; doodles show through */
 #main {
-  background: #eef5ff !important;
-  background-color: #eef5ff !important;
-  color: #0f172a !important;
+  background: #e3f1f9 !important;
+  background-color: #e3f1f9 !important;
+  color: #0c2336 !important;
 }
 #main > div:not([data-asset-chat-background-dark]):not([data-asset-chat-background-light]),
 #main > div > div:not([data-asset-chat-background-dark]):not([data-asset-chat-background-light]),
@@ -196,13 +196,13 @@ section[data-testid="intro-panel"] > div,
 /* Top conversation header */
 #main header,
 [data-testid="conversation-header"] {
-  background: rgba(247, 250, 255, 0.92) !important;
+  background: rgba(232, 244, 251, 0.92) !important;
   backdrop-filter: blur(18px) saturate(150%) !important;
   -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
-  border-color: rgba(37, 99, 235, 0.12) !important;
+  border-color: rgba(2, 132, 199, 0.12) !important;
   border-top: none !important;
-  border-bottom: 1px solid rgba(37, 99, 235, 0.12) !important;
-  color: #0f172a !important;
+  border-bottom: 1px solid rgba(2, 132, 199, 0.12) !important;
+  color: #0c2336 !important;
   box-shadow: none !important;
 }
 
@@ -211,8 +211,8 @@ section[data-testid="intro-panel"] > div,
 [data-testid="conversation-compose-box"],
 [data-testid="compose-box"],
 footer {
-  background: rgba(247, 250, 255, 0.92) !important;
-  background-color: rgba(247, 250, 255, 0.92) !important;
+  background: rgba(232, 244, 251, 0.92) !important;
+  background-color: rgba(232, 244, 251, 0.92) !important;
   backdrop-filter: blur(18px) saturate(150%) !important;
   -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
   border: none !important;
@@ -220,7 +220,7 @@ footer {
   border-top-width: 0 !important;
   border-top-color: transparent !important;
   border-bottom: none !important;
-  color: #0f172a !important;
+  color: #0c2336 !important;
   box-shadow: none !important;
   outline: none !important;
 }
@@ -273,7 +273,7 @@ footer {
 #pane-side span,
 #main header span,
 [data-testid="cell-frame-title"] span {
-  color: #0f172a !important;
+  color: #0c2336 !important;
 }
 
 /* Chat list titles & previews: crisp navy title, slate preview */
@@ -282,8 +282,8 @@ footer {
 #pane-side [data-testid="cell-frame-title"],
 #pane-side [data-testid="cell-frame-title"] span,
 #side [data-testid="cell-frame-title"] div[dir="auto"] {
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
+  color: #0c2336 !important;
+  -webkit-text-fill-color: #0c2336 !important;
 }
 #side [data-testid="cell-frame-secondary"],
 #side [data-testid="cell-frame-secondary"] span,
@@ -292,8 +292,8 @@ footer {
 #pane-side [data-testid="cell-frame-primary-detail"],
 #pane-side [data-testid="cell-frame-primary-detail"] span,
 [data-testid="last-msg-status"] {
-  color: #334155 !important;
-  -webkit-text-fill-color: #334155 !important;
+  color: #35526a !important;
+  -webkit-text-fill-color: #35526a !important;
 }
 
 /* Crisp dark-navy icons everywhere in light mode (rail, header, chat list, composer, settings).
@@ -301,7 +301,7 @@ footer {
 body svg,
 body svg path,
 body [data-icon] {
-  color: #334155 !important;
+  color: #35526a !important;
 }
 
 /* ===== Search field (exact DOM: div.html-div > input[aria-label="Search or start a new chat"].html-input[data-tab="3"]) =====
@@ -343,9 +343,9 @@ input.html-input[role="textbox"][data-tab="3"]:active,
   border-radius: 0 !important;
   -webkit-appearance: none !important;
   appearance: none !important;
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
-  caret-color: #2563eb !important;
+  color: #0c2336 !important;
+  -webkit-text-fill-color: #0c2336 !important;
+  caret-color: #0284c7 !important;
 }
 
 #side input::placeholder,
@@ -353,8 +353,8 @@ input.html-input[role="textbox"][data-tab="3"]:active,
 #main footer [contenteditable="true"]::before,
 input::placeholder,
 textarea::placeholder {
-  color: #64748b !important;
-  -webkit-text-fill-color: #64748b !important;
+  color: #5b7387 !important;
+  -webkit-text-fill-color: #5b7387 !important;
   opacity: 1 !important;
 }
 
@@ -366,14 +366,14 @@ textarea::placeholder {
 #side div:has(> div > input[placeholder="Search or start a new chat"]),
 #side [data-testid="chat-list-search-container"]:has(> input[aria-label="Search or start a new chat"]) {
   background:
-    linear-gradient(140deg, rgba(255, 255, 255, 0.92) 0%, rgba(235, 244, 255, 0.88) 60%, rgba(226, 238, 255, 0.90) 100%) !important;
+    linear-gradient(140deg, rgba(255, 255, 255, 0.92) 0%, rgba(227, 241, 249, 0.88) 60%, rgba(214, 236, 248, 0.90) 100%) !important;
   background-color: rgba(255, 255, 255, 0.90) !important;
-  border: 1px solid rgba(37, 99, 235, 0.18) !important;
+  border: 1px solid rgba(2, 132, 199, 0.18) !important;
   border-radius: 999px !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    inset 0 -1px 0 rgba(37, 99, 235, 0.06),
-    0 6px 18px rgba(30, 58, 138, 0.10) !important;
+    inset 0 -1px 0 rgba(2, 132, 199, 0.06),
+    0 6px 18px rgba(7, 89, 133, 0.10) !important;
   backdrop-filter: blur(18px) saturate(150%) !important;
   -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
   outline: none !important;
@@ -440,13 +440,13 @@ textarea::placeholder {
 #side div[role="tablist"] > div > button {
   background: rgba(255, 255, 255, 0.85) !important;
   background-color: rgba(255, 255, 255, 0.85) !important;
-  color: #1e293b !important;
-  -webkit-text-fill-color: #1e293b !important;
-  border: 1px solid rgba(37, 99, 235, 0.22) !important;
+  color: #0c2336 !important;
+  -webkit-text-fill-color: #0c2336 !important;
+  border: 1px solid rgba(2, 132, 199, 0.22) !important;
   border-radius: 999px !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 2px 8px rgba(30, 58, 138, 0.08) !important;
+    0 2px 8px rgba(7, 89, 133, 0.08) !important;
   backdrop-filter: blur(14px) saturate(140%) !important;
   -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
   font-weight: 700 !important;
@@ -460,8 +460,8 @@ textarea::placeholder {
 #side button[aria-pressed] *,
 [aria-label*="filter" i] button *,
 #side div[role="tablist"] > div > button * {
-  color: #1e293b !important;
-  -webkit-text-fill-color: #1e293b !important;
+  color: #0c2336 !important;
+  -webkit-text-fill-color: #0c2336 !important;
   background: transparent !important;
   background-color: transparent !important;
   border: 0 !important;
@@ -471,7 +471,7 @@ textarea::placeholder {
 #side [data-testid="chat-list-filters"] button svg,
 [data-testid="chat-list-filters"] button svg,
 #side div[role="tablist"] > div > button svg {
-  color: #1e293b !important;
+  color: #0c2336 !important;
 }
 
 /* Active filter chip: glossy royal blue + white text/icon */
@@ -484,16 +484,16 @@ textarea::placeholder {
 [data-testid="chat-list-filters"] button[aria-selected="true"],
 #side button[aria-pressed="true"] {
   background:
-    radial-gradient(120% 90% at 50% -10%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.14) 40%, rgba(255, 255, 255, 0) 60%),
-    linear-gradient(140deg, #60a5fa 0%, #3b82f6 40%, #2563eb 75%, #1d4ed8 100%) !important;
-  background-color: #2563eb !important;
+    radial-gradient(120% 90% at 50% -10%, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.10) 40%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(140deg, #0ea5e9 0%, #0284c7 100%) !important;
+  background-color: #0284c7 !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
   border: 1px solid rgba(255, 255, 255, 0.65) !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    inset 0 -2px 4px rgba(15, 23, 42, 0.20),
-    0 4px 12px rgba(37, 99, 235, 0.35) !important;
+    inset 0 -2px 4px rgba(6, 20, 31, 0.20),
+    0 4px 12px rgba(2, 132, 199, 0.35) !important;
 }
 #side [role="tablist"] button[aria-selected="true"] *,
 #side [role="tablist"] button[aria-pressed="true"] *,
@@ -529,8 +529,8 @@ textarea::placeholder {
 [role="listitem"] > div > div:hover,
 [data-testid="cell-frame-container"]:hover,
 #pane-side [role="row"]:hover > div {
-  background: rgba(37, 99, 235, 0.08) !important;
-  border-radius: 12px !important;
+  background: #d7ecf8 !important;
+  border-radius: 14px !important;
 }
 
 [aria-selected="true"] > div,
@@ -539,8 +539,8 @@ textarea::placeholder {
 [role="listitem"][aria-selected="true"] > div > div,
 #pane-side [aria-selected="true"] > div,
 #pane-side [aria-selected="true"] > div > div {
-  background: rgba(37, 99, 235, 0.12) !important;
-  border-radius: 12px !important;
+  background: #cbe5f5 !important;
+  border-radius: 14px !important;
 }
 
 /* Selected chat row text stays crisp and legible (no washed-out teal) */
@@ -549,16 +549,16 @@ textarea::placeholder {
 #pane-side [aria-selected="true"] [data-testid="cell-frame-title"] span,
 #side [aria-selected="true"] span[dir="auto"],
 #pane-side [aria-selected="true"] span[dir="auto"] {
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
+  color: #0c2336 !important;
+  -webkit-text-fill-color: #0c2336 !important;
 }
 #side [aria-selected="true"] [data-testid="cell-frame-secondary"],
 #side [aria-selected="true"] [data-testid="cell-frame-secondary"] span,
 #pane-side [aria-selected="true"] [data-testid="cell-frame-secondary"] span,
 #side [aria-selected="true"] [data-testid="last-msg-status"],
 #pane-side [aria-selected="true"] [data-testid="last-msg-status"] {
-  color: #334155 !important;
-  -webkit-text-fill-color: #334155 !important;
+  color: #35526a !important;
+  -webkit-text-fill-color: #35526a !important;
 }
 
 /* ===== "+" New chat button (exact DOM: button[aria-label="New chat"][data-tab="2"]) =====
@@ -570,20 +570,16 @@ button[title*="New chat" i],
 #side button[title*="New chat" i],
 #side button[data-tab="2"] {
   background:
-    radial-gradient(120% 85% at 50% -8%, rgba(255,255,255,0.80) 0%, rgba(255,255,255,0.22) 38%, rgba(255,255,255,0) 58%),
-    linear-gradient(140deg, #93c5fd 0%, #3b82f6 36%, #2563eb 72%, #1e40af 100%) !important;
-  background-color: #2563eb !important;
-  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+    radial-gradient(110% 70% at 50% 0%, rgba(255,255,255,0.40) 0%, rgba(255,255,255,0.10) 38%, rgba(255,255,255,0) 60%),
+    linear-gradient(140deg, #0ea5e9 0%, #0284c7 100%) !important;
+  background-color: #0284c7 !important;
+  border: 1px solid rgba(255, 255, 255, 0.62) !important;
   border-radius: 999px !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    inset 0 -2px 5px rgba(15, 23, 42, 0.25),
-    0 4px 14px rgba(37, 99, 235, 0.38),
-    0 0 18px rgba(59, 130, 246, 0.20) !important;
+  margin-top: 2px !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.65), 0 2px 6px rgba(2,132,199,0.28) !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
-  filter: saturate(115%) !important;
-  transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease, background 0.2s ease !important;
+  transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease !important;
 }
 button[aria-label="New chat"]:hover,
 button[aria-label*="New chat" i]:hover,
@@ -592,15 +588,10 @@ button[title*="New chat" i]:hover,
 #side button[title*="New chat" i]:hover,
 #side button[data-tab="2"]:hover {
   background:
-    radial-gradient(120% 85% at 50% -8%, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.28) 40%, rgba(255,255,255,0) 60%),
-    linear-gradient(140deg, #bfdbfe 0%, #60a5fa 36%, #3b82f6 70%, #1d4ed8 100%) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    inset 0 -2px 5px rgba(15, 23, 42, 0.22),
-    0 8px 22px rgba(37, 99, 235, 0.48),
-    0 0 0 2px rgba(96, 165, 250, 0.35) !important;
+    radial-gradient(110% 70% at 50% 0%, rgba(255,255,255,0.50) 0%, rgba(255,255,255,0.12) 40%, rgba(255,255,255,0) 62%),
+    linear-gradient(140deg, #38bdf8 0%, #0ea5e9 45%, #0284c7 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.80), 0 3px 9px rgba(2,132,199,0.34) !important;
   transform: translateY(-1px) scale(1.03) !important;
-  filter: brightness(1.05) saturate(120%) !important;
 }
 button[aria-label="New chat"]:active,
 button[aria-label*="New chat" i]:active,
@@ -610,8 +601,8 @@ button[title*="New chat" i]:active,
 #side button[data-tab="2"]:active {
   transform: scale(0.95) !important;
   box-shadow:
-    inset 0 2px 5px rgba(15, 23, 42, 0.30),
-    0 2px 8px rgba(37, 99, 235, 0.32) !important;
+    inset 0 2px 4px rgba(6, 20, 31, 0.26),
+    0 1px 4px rgba(2, 132, 199, 0.26) !important;
 }
 button[aria-label="New chat"]:focus-visible,
 button[aria-label*="New chat" i]:focus-visible,
@@ -619,7 +610,7 @@ button[title*="New chat" i]:focus-visible,
 #side header button[aria-label*="New chat" i]:focus-visible,
 #side button[title*="New chat" i]:focus-visible,
 #side button[data-tab="2"]:focus-visible {
-  outline: 2px solid rgba(37, 99, 235, 0.65) !important;
+  outline: 2px solid rgba(2, 132, 199, 0.65) !important;
   outline-offset: 2px !important;
 }
 button[aria-label="New chat"] *,
@@ -645,7 +636,7 @@ button[title*="New chat" i] svg,
 #side button[data-tab="2"] svg {
   color: #ffffff !important;
   fill: currentColor !important;
-  filter: drop-shadow(0 1px 2px rgba(15, 23, 42, 0.30)) !important;
+  filter: drop-shadow(0 1px 2px rgba(6, 20, 31, 0.30)) !important;
 }
 
 /* Glassy chat bubbles */
@@ -653,24 +644,25 @@ button[title*="New chat" i] svg,
 [data-testid="msg-container"].message-in {
   background: rgba(255, 255, 255, 0.88) !important;
   backdrop-filter: blur(18px) saturate(150%) !important;
-  border: 1px solid rgba(37, 99, 235, 0.12) !important;
-  box-shadow: 0 6px 18px rgba(30, 58, 138, 0.08) !important;
+  border: 1px solid rgba(2, 132, 199, 0.12) !important;
+  box-shadow: 0 6px 18px rgba(7, 89, 133, 0.08) !important;
   border-radius: 16px !important;
-  color: #0f172a !important;
+  color: #0c2336 !important;
 }
 
 .message-in span,
 .message-in .selectable-text {
-  color: #0f172a !important;
+  color: #0c2336 !important;
 }
 
 .message-out > div > div,
 [data-testid="msg-container"].message-out {
-  background: linear-gradient(180deg, #e0eeff 0%, #d4e6fd 100%) !important;
-  border: 1px solid rgba(59, 130, 246, 0.18) !important;
-  box-shadow: 0 6px 18px rgba(30, 58, 138, 0.10) !important;
+  background: #c9e5f6 !important;
+  background-color: #c9e5f6 !important;
+  border: 1px solid rgba(2, 132, 199, 0.16) !important;
+  box-shadow: 0 6px 18px rgba(7, 89, 133, 0.10) !important;
   border-radius: 16px !important;
-  color: #0f172a !important;
+  color: #0c2336 !important;
   backdrop-filter: blur(18px) saturate(150%) !important;
 }
 
@@ -678,8 +670,8 @@ button[title*="New chat" i] svg,
 .message-out .selectable-text,
 .message-out span[dir],
 .message-out span {
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
+  color: #0c2336 !important;
+  -webkit-text-fill-color: #0c2336 !important;
 }
 /* Timestamps, "You deleted this message" note and crossed-circle icon: muted slate */
 .message-out [data-testid="msg-meta"],
@@ -695,14 +687,14 @@ button[title*="New chat" i] svg,
 .message-out em,
 .message-out i,
 .message-out .italic {
-  color: #475569 !important;
-  -webkit-text-fill-color: #475569 !important;
+  color: #3b556b !important;
+  -webkit-text-fill-color: #3b556b !important;
 }
 .message-out svg,
 .message-out svg path,
 .message-out [data-icon] {
-  color: #475569 !important;
-  -webkit-text-fill-color: #475569 !important;
+  color: #3b556b !important;
+  -webkit-text-fill-color: #3b556b !important;
 }
 
 /* System info banners & date chips */
@@ -719,7 +711,7 @@ button[title*="New chat" i] svg,
   border-radius: 0 !important;
   box-shadow: none !important;
   outline: none !important;
-  color: #0f172a !important;
+  color: #0c2336 !important;
 }
 
 /* Hide message tails for rounded Mac bubbles */
@@ -731,7 +723,7 @@ span[data-icon="tail-out"] {
 /* Thin Mac-style scrollbars */
 ::-webkit-scrollbar { width: 6px !important; height: 6px !important; }
 ::-webkit-scrollbar-thumb {
-  background: rgba(37, 99, 235, 0.24) !important;
+  background: rgba(2, 132, 199, 0.24) !important;
   border-radius: 999px !important;
 }
 ::-webkit-scrollbar-track { background: transparent !important; }
@@ -836,17 +828,17 @@ span[data-icon="tail-out"] {
 
 #pane-side [data-testid="cell-frame-container"]:hover,
 #pane-side [role="listitem"]:hover > div > div:not(:has([data-testid="cell-frame-container"])) {
-  background: linear-gradient(180deg, rgba(37, 99, 235, 0.10) 0%, rgba(37, 99, 235, 0.06) 100%) !important;
+  background: #d7ecf8 !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
 }
 #pane-side [aria-selected="true"] [data-testid="cell-frame-container"],
 #pane-side [data-testid="cell-frame-container"][aria-selected="true"],
 #pane-side [role="listitem"][aria-selected="true"] > div > div,
 #pane-side [aria-selected="true"] > div > div:not(:has([data-testid="cell-frame-container"])) {
-  background: linear-gradient(180deg, rgba(37, 99, 235, 0.16) 0%, rgba(37, 99, 235, 0.10) 100%) !important;
+  background: #cbe5f5 !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 4px 14px rgba(30, 58, 138, 0.10) !important;
+    0 4px 14px rgba(7, 89, 133, 0.10) !important;
 }
 #pane-side [aria-selected="true"] [data-testid="cell-frame-container"] > div,
 #pane-side [aria-selected="true"] [data-testid="cell-frame-container"] > div > div,
@@ -872,12 +864,12 @@ section[data-testid="intro-panel"] {
   background-color: transparent !important;
 }
 section[data-testid="intro-panel"] > div:first-child:not([data-testid="intro-panel-empty-state-action-tile-group"]) {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(238, 245, 255, 0.84) 100%) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(227, 241, 249, 0.84) 100%) !important;
   border: 1px solid rgba(255, 255, 255, 0.95) !important;
   border-radius: 24px !important;
   box-shadow:
     inset 0 1px 0 #ffffff,
-    0 20px 48px rgba(30, 58, 138, 0.14) !important;
+    0 20px 48px rgba(7, 89, 133, 0.14) !important;
   backdrop-filter: blur(20px) saturate(150%) !important;
   -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
 }
@@ -885,7 +877,7 @@ section[data-testid="intro-panel"] > div:first-child button:not([data-testid="in
 section[data-testid="intro-panel"] > div:first-child [role="button"]:not([data-testid="intro-panel-empty-state-action-tile-group"] *) {
   background:
     radial-gradient(120% 90% at 50% -10%, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0.18) 42%, rgba(255,255,255,0) 62%),
-    linear-gradient(135deg, #7dd3fc 0%, #38bdf8 42%, #0ea5e9 78%, #2563eb 100%) !important;
+    linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%) !important;
   background-color: #0ea5e9 !important;
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
@@ -993,15 +985,15 @@ section[data-testid="intro-panel"] > div:first-child [role="button"]:not([data-t
   margin: 2px 8px !important;
 }
 #pane-side [data-testid="cell-frame-container"]:hover {
-  background: linear-gradient(180deg, rgba(37, 99, 235, 0.10) 0%, rgba(37, 99, 235, 0.06) 100%) !important;
+  background: #d7ecf8 !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
 }
 #pane-side [aria-selected="true"] [data-testid="cell-frame-container"],
 #pane-side [data-testid="cell-frame-container"][aria-selected="true"] {
-  background: linear-gradient(180deg, rgba(37, 99, 235, 0.16) 0%, rgba(37, 99, 235, 0.10) 100%) !important;
+  background: #cbe5f5 !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 4px 14px rgba(30, 58, 138, 0.10) !important;
+    0 4px 14px rgba(7, 89, 133, 0.10) !important;
 }
 
 /* ================================================================
@@ -1013,11 +1005,11 @@ section[data-testid="intro-panel"] > div:first-child [role="button"]:not([data-t
    WhatsApp paints the context-menu chevron wrapper with a gradient (inline or
    token-based). Force it to the same soft sky-blue as the outgoing bubble. */
 .message-out {
-  --outgoing-background: #dbeafe !important;
-  --outgoing-background-deeper: #d4e6fd !important;
-  --outgoing-background-rgb: 212, 230, 253 !important;
-  --WDS-systems-bubble-surface-outgoing: #dbeafe !important;
-  --WDS-systems-bubble-surface-outgoing-deeper: #d4e6fd !important;
+  --outgoing-background: #c9e5f6 !important;
+  --outgoing-background-deeper: #c9e5f6 !important;
+  --outgoing-background-rgb: 201, 229, 246 !important;
+  --WDS-systems-bubble-surface-outgoing: #c9e5f6 !important;
+  --WDS-systems-bubble-surface-outgoing-deeper: #c9e5f6 !important;
 }
 .message-out div:has(> span[data-icon="down-context"]),
 .message-out div:has(> [data-icon="down-context"]),
@@ -1025,28 +1017,28 @@ section[data-testid="intro-panel"] > div:first-child [role="button"]:not([data-t
 .message-out div:has(> [aria-label*="Context menu" i]),
 .message-out button[aria-label*="Context menu" i],
 .message-out [aria-label*="Context menu" i] {
-  background: #d4e6fd !important;
-  background-color: #d4e6fd !important;
-  background-image: linear-gradient(90deg, transparent 0%, #d4e6fd 35%, #d4e6fd 100%) !important;
+  background: #c9e5f6 !important;
+  background-color: #c9e5f6 !important;
+  background-image: linear-gradient(90deg, transparent 0%, #c9e5f6 35%, #c9e5f6 100%) !important;
   border-color: transparent !important;
   box-shadow: none !important;
-  color: #475569 !important;
-  -webkit-text-fill-color: #475569 !important;
+  color: #3b556b !important;
+  -webkit-text-fill-color: #3b556b !important;
 }
 .message-out span[data-icon="down-context"],
 .message-out [data-icon="down-context"] {
   background: transparent !important;
   background-color: transparent !important;
-  color: #475569 !important;
-  -webkit-text-fill-color: #475569 !important;
+  color: #3b556b !important;
+  -webkit-text-fill-color: #3b556b !important;
 }
 .message-out [data-icon="down-context"] svg,
 .message-out [data-icon="down-context"] svg path,
 .message-out [aria-label*="Context menu" i] svg,
 .message-out [aria-label*="Context menu" i] svg path {
-  color: #475569 !important;
-  fill: #475569 !important;
-  -webkit-text-fill-color: #475569 !important;
+  color: #3b556b !important;
+  fill: #3b556b !important;
+  -webkit-text-fill-color: #3b556b !important;
 }
 
 /* --- 2) Kill square hover/selected corners behind chat row pills at the source --- */
@@ -1119,6 +1111,8 @@ button[title*="New chat" i],
   align-items: center !important;
   justify-content: center !important;
   padding: 0 !important;
+  margin-top: 2px !important;
+  border-radius: 999px !important;
   line-height: 0 !important;
 }
 button[aria-label="New chat"] > span,
@@ -1140,4 +1134,82 @@ button[aria-label*="New chat" i] svg,
   display: block !important;
   margin: 0 !important;
   transform: none !important;
+}
+
+
+/* ================================================================
+   v1.0.8 — Bright read ✓✓ inside outgoing bubbles (pure #0284c7)
+   ================================================================ */
+.message-out [data-testid="msg-dblcheck-ack"],
+.message-out [data-testid="msg-dblcheck-ack"] svg,
+.message-out [data-testid="msg-dblcheck-ack"] svg path,
+.message-out [data-icon="msg-dblcheck-ack"],
+.message-out [data-icon="msg-dblcheck-ack"] svg,
+.message-out [data-icon="msg-dblcheck-ack"] svg path,
+.message-out svg[aria-label*="Read" i],
+.message-out svg[aria-label*="Read" i] path,
+.message-out svg[aria-label*="Seen" i],
+.message-out svg[aria-label*="Seen" i] path,
+.message-out [aria-label*="Read" i] svg,
+.message-out [aria-label*="Read" i] svg path,
+.message-out [aria-label*="Seen" i] svg,
+.message-out [aria-label*="Seen" i] svg path {
+  color: #0284c7 !important;
+  -webkit-text-fill-color: #0284c7 !important;
+}
+.message-out [data-testid="msg-dblcheck-ack"] svg path,
+.message-out [data-icon="msg-dblcheck-ack"] svg path,
+.message-out svg[aria-label*="Read" i] path,
+.message-out svg[aria-label*="Seen" i] path,
+.message-out [aria-label*="Read" i] svg path,
+.message-out [aria-label*="Seen" i] svg path {
+  fill: #0284c7 !important;
+}
+
+/* ================================================================
+   v1.0.8 — Unread count badges in the chat list
+   Unmuted → vibrant RED (#ef4444) pill with bold white number
+   Muted   → soft GRAY (#94a3b8) pill with crisp white number
+   Scoped to badge elements only: checkmarks, pins, timestamps untouched.
+   ================================================================ */
+#pane-side [data-testid="icon-unread-count"],
+#pane-side [data-icon="unread-count"],
+#pane-side span[aria-label*="unread message" i]:not([role="button"]),
+#pane-side span[aria-label*="پیام خوانده‌نشده" i]:not([role="button"]),
+#side [data-testid="icon-unread-count"] {
+  background: #ef4444 !important;
+  background-color: #ef4444 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  box-shadow: 0 1px 3px rgba(220, 38, 38, 0.28) !important;
+  font-weight: 700 !important;
+}
+#pane-side [data-testid="icon-unread-count"] *,
+#pane-side [data-icon="unread-count"] *,
+#pane-side span[aria-label*="unread message" i]:not([role="button"]) *,
+#pane-side span[aria-label*="پیام خوانده‌نشده" i]:not([role="button"]) *,
+#side [data-testid="icon-unread-count"] * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border-radius: 999px !important;
+}
+
+/* Muted chats: the unread badge turns soft gray (row already shows the mute icon) */
+#pane-side :is([role="listitem"], [role="row"], [data-testid="cell-frame-container"]):has(:is([data-icon="muted"], [data-testid="muted"], [aria-label*="mute" i])) :is([data-testid="icon-unread-count"], [data-icon="unread-count"], span[aria-label*="unread message" i], span[aria-label*="پیام خوانده‌نشده" i]) {
+  background: #94a3b8 !important;
+  background-color: #94a3b8 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  box-shadow: 0 1px 3px rgba(71, 85, 105, 0.24) !important;
+}
+#pane-side :is([role="listitem"], [role="row"], [data-testid="cell-frame-container"]):has(:is([data-icon="muted"], [data-testid="muted"], [aria-label*="mute" i])) :is([data-testid="icon-unread-count"], [data-icon="unread-count"], span[aria-label*="unread message" i], span[aria-label*="پیام خوانده‌نشده" i]) * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: transparent !important;
 }
