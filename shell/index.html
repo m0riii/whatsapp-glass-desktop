@@ -435,12 +435,135 @@
       box-shadow: var(--shadow);
     }
     .err { color: #ef4444; font-size: 0.78rem; margin-top: 8px; min-height: 18px; }
+
+    /* Liquid-glass modal dialog (replaces unsupported window.prompt in Electron) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 140;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(2, 10, 8, 0.42);
+      backdrop-filter: blur(10px) saturate(130%);
+      -webkit-backdrop-filter: blur(10px) saturate(130%);
+    }
+    html[data-theme="light"] .modal-overlay { background: rgba(219, 234, 254, 0.42); }
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      width: min(380px, 100%);
+      padding: 22px 20px 18px;
+      border-radius: 24px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.86) 0%, rgba(239,246,255,0.78) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.90);
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        0 28px 70px rgba(30, 58, 138, 0.28);
+      backdrop-filter: blur(26px) saturate(170%);
+      -webkit-backdrop-filter: blur(26px) saturate(170%);
+      color: #0f172a;
+      animation: panelIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    html[data-theme="dark"] .modal-card {
+      background:
+        linear-gradient(180deg, rgba(16, 52, 40, 0.92) 0%, rgba(5, 22, 17, 0.94) 100%);
+      border-color: rgba(110, 231, 183, 0.28);
+      box-shadow:
+        inset 0 1px 0 rgba(209, 250, 229, 0.22),
+        0 28px 70px rgba(0, 0, 0, 0.55);
+      color: #ecfdf5;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .modal-orb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--orb);
+      box-shadow: 0 0 16px rgba(37, 99, 235, 0.35);
+      flex: 0 0 auto;
+    }
+    html[data-theme="dark"] .modal-orb { box-shadow: 0 0 16px rgba(16, 185, 129, 0.42); }
+    .modal-title { font-size: 1rem; font-weight: 800; }
+    .modal-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.6; margin-bottom: 14px; }
+    .modal-input {
+      width: 100%;
+      height: 44px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.92rem;
+      padding: 0 14px;
+      outline: none;
+      margin-bottom: 4px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    html[data-theme="dark"] .modal-input { background: rgba(0, 0, 0, 0.32); }
+    .modal-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .modal-btn {
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .modal-btn:hover { background: var(--card-hover); }
+    .modal-btn:active { transform: scale(0.97); }
+    .modal-btn.primary {
+      border: 0;
+      background: var(--accent-grad);
+      color: #ffffff;
+      box-shadow: var(--shadow);
+    }
+    .modal-btn.primary:hover { filter: brightness(1.06); background: var(--accent-grad); }
+
+    /* Inline toast (replaces alert()) */
+    .toast {
+      position: fixed;
+      top: 58px;
+      left: 50%;
+      transform: translate(-50%, -12px);
+      z-index: 160;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: var(--accent-grad);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(16, 185, 129, 0.32);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <img class="orb-img" src="../assets/icon.png" alt="WhatsApp Glass" style="width:22px;height:22px;border-radius:6px;display:block;object-fit:contain;box-shadow:0 2px 8px rgba(37,99,235,0.28)" />
+      <img class="orb-img brand-orb" src="../assets/icon.png" alt="WhatsApp Glass" style="width:22px;height:22px;border-radius:50%;display:block;object-fit:cover;clip-path:circle(35% at 50% 50%);transform:scale(1.42);filter:drop-shadow(0 1px 4px rgba(37,99,235,0.45))" />
       <span>WhatsApp Glass</span>
     </div>
 
@@ -490,7 +613,7 @@
 
   <div class="lock-screen" id="lockScreen">
     <div class="lock-card">
-      <img class="orb-img" src="../assets/icon.png" alt="WhatsApp Glass" style="width:56px;height:56px;border-radius:14px;display:block;margin:0 auto;object-fit:contain;box-shadow:0 8px 22px rgba(37,99,235,0.28)" />
+      <img class="orb-img lock-orb" src="../assets/icon.png" alt="WhatsApp Glass" style="width:56px;height:56px;border-radius:50%;display:block;margin:0 auto;object-fit:cover;clip-path:circle(35% at 50% 50%);transform:scale(1.42);filter:drop-shadow(0 6px 16px rgba(37,99,235,0.40))" />
       <h2 id="lockTitle" data-i18n="lockTitle">WhatsApp Glass قفل است</h2>
       <p id="lockSub" data-i18n="lockSub">رمز عبور برنامه را وارد کنید</p>
       <input class="pin-input" id="pinInput" type="password" placeholder="••••" />
@@ -498,6 +621,23 @@
       <div class="err" id="pinErr"></div>
     </div>
   </div>
+
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card" id="modalCard">
+      <div class="modal-head">
+        <span class="modal-orb"></span>
+        <span class="modal-title" id="modalTitle"></span>
+      </div>
+      <div class="modal-desc" id="modalDesc"></div>
+      <input class="modal-input" id="modalInput" type="text" autocomplete="off" spellcheck="false" />
+      <div class="err" id="modalErr"></div>
+      <div class="modal-actions">
+        <button class="modal-btn" id="modalCancel" type="button"></button>
+        <button class="modal-btn primary" id="modalConfirm" type="button"></button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
 
   <script>
     const i18n = {
@@ -516,7 +656,16 @@
         wrongPin: "رمز اشتباه است",
         newAccPrompt: "نام اکانت جدید را وارد کنید (مثلاً: کاری ۲):",
         setPinPrompt: "یک رمز جدید برای قفل برنامه وارد کنید (خالی = غیرفعال):",
-        pinSaved: "رمز با موفقیت ذخیره شد."
+        pinSaved: "رمز با موفقیت ذخیره شد.",
+        addAccTitle: "افزودن اکانت",
+        addAccPlaceholder: "مثلاً: کاری ۲",
+        setPinTitle: "تعیین رمز قفل",
+        setPinDesc: "یک رمز برای قفل برنامه وارد کنید. با این رمز بعداً قفل را باز می‌کنید.",
+        pinPlaceholder: "رمز جدید",
+        cancel: "انصراف",
+        confirmAdd: "افزودن",
+        confirmPin: "ذخیره رمز",
+        emptyName: "نام اکانت را وارد کنید"
       },
       en: {
         accounts: "Accounts",
@@ -533,7 +682,16 @@
         wrongPin: "Incorrect passcode",
         newAccPrompt: "Enter new account name:",
         setPinPrompt: "Set a new passcode (leave empty to disable):",
-        pinSaved: "Passcode saved."
+        pinSaved: "Passcode saved.",
+        addAccTitle: "Add Account",
+        addAccPlaceholder: "e.g. Work 2",
+        setPinTitle: "Set Lock Passcode",
+        setPinDesc: "Choose a passcode to lock the app. You will use it to unlock later.",
+        pinPlaceholder: "New passcode",
+        cancel: "Cancel",
+        confirmAdd: "Add",
+        confirmPin: "Save Passcode",
+        emptyName: "Enter an account name"
       }
     };
 
@@ -561,6 +719,10 @@
       if (rail) rail.dir = lang === "fa" ? "rtl" : "ltr";
       const lock = document.getElementById("lockScreen");
       if (lock) lock.dir = lang === "fa" ? "rtl" : "ltr";
+      const modalCard = document.getElementById("modalCard");
+      if (modalCard) modalCard.dir = lang === "fa" ? "rtl" : "ltr";
+      const toastEl = document.getElementById("toast");
+      if (toastEl) toastEl.dir = lang === "fa" ? "rtl" : "ltr";
       document.getElementById("langBtn").textContent = lang === "fa" ? "EN" : "FA";
       document.querySelectorAll("[data-i18n]").forEach((el) => {
         const k = el.dataset.i18n;
@@ -627,11 +789,90 @@
     document.getElementById("maxBtn").addEventListener("click", () => window.waGlass.maximize());
     document.getElementById("closeBtn").addEventListener("click", () => window.waGlass.close());
 
+    /* ---- Custom in-app liquid-glass modal (Electron has no window.prompt/alert) ---- */
+    let modalResolver = null;
+    let toastTimer = null;
+    const modalOverlay = document.getElementById("modalOverlay");
+    const modalInput = document.getElementById("modalInput");
+    const modalErr = document.getElementById("modalErr");
+
+    function showToast(message) {
+      const el = document.getElementById("toast");
+      el.textContent = message;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function closeModal(value) {
+      modalOverlay.classList.remove("open");
+      modalErr.textContent = "";
+      const resolve = modalResolver;
+      modalResolver = null;
+      if (resolve) resolve(value);
+    }
+
+    function openModal(opts) {
+      return new Promise((resolve) => {
+        modalResolver = resolve;
+        document.getElementById("modalTitle").textContent = opts.title || "";
+        document.getElementById("modalDesc").textContent = opts.desc || "";
+        document.getElementById("modalCancel").textContent = i18n[lang].cancel;
+        document.getElementById("modalConfirm").textContent = opts.confirmText || "OK";
+        modalInput.type = opts.password ? "password" : "text";
+        modalInput.placeholder = opts.placeholder || "";
+        modalInput.value = opts.value || "";
+        modalInput.setAttribute("maxlength", "64");
+        modalErr.textContent = "";
+        modalOverlay.classList.add("open");
+        setTimeout(() => {
+          modalInput.focus();
+          modalInput.select();
+        }, 30);
+      });
+    }
+
+    function submitModal() {
+      if (!modalResolver) return;
+      const value = modalInput.value.trim();
+      if (!value) {
+        modalErr.textContent = i18n[lang].emptyName;
+        modalInput.focus();
+        return;
+      }
+      closeModal(value);
+    }
+
+    document.getElementById("modalConfirm").addEventListener("click", submitModal);
+    document.getElementById("modalCancel").addEventListener("click", () => closeModal(null));
+    modalOverlay.addEventListener("mousedown", (e) => {
+      if (e.target === modalOverlay) closeModal(null);
+    });
+    modalInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitModal();
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (!modalOverlay.classList.contains("open")) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeModal(null);
+      }
+    });
+
     document.getElementById("addAccBtn").addEventListener("click", async () => {
-      const name = window.prompt(i18n[lang].newAccPrompt, "");
+      const name = await openModal({
+        title: i18n[lang].addAccTitle,
+        desc: i18n[lang].newAccPrompt,
+        placeholder: i18n[lang].addAccPlaceholder,
+        confirmText: i18n[lang].confirmAdd
+      });
       if (name && name.trim()) {
         state.config = await window.waGlass.addAccount(name.trim());
         renderAccounts();
+        showToast(i18n[lang].addAcc + ": " + name.trim());
       }
     });
 
@@ -643,11 +884,17 @@
           renderLock();
         }
       } else {
-        const p = window.prompt(i18n[lang].setPinPrompt, "");
-        if (p !== null && p.trim()) {
+        const p = await openModal({
+          title: i18n[lang].setPinTitle,
+          desc: i18n[lang].setPinDesc,
+          placeholder: i18n[lang].pinPlaceholder,
+          password: true,
+          confirmText: i18n[lang].confirmPin
+        });
+        if (p && p.trim()) {
           await window.waGlass.setPin(p.trim());
           state.config.pinHash = p.trim();
-          alert(i18n[lang].pinSaved);
+          showToast(i18n[lang].pinSaved);
         }
       }
     });
