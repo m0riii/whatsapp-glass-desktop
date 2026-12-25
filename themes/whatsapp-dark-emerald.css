@@ -725,16 +725,22 @@ section[data-testid="intro-panel"] {
   background: transparent !important;
   background-color: transparent !important;
 }
-section[data-testid="intro-panel"] > div:first-child:not([data-testid="intro-panel-empty-state-action-tile-group"]) {
-  background:
-    linear-gradient(180deg, rgba(9, 34, 26, 0.80) 0%, rgba(5, 20, 15, 0.84) 100%) !important;
+/* v1.0.11 — floating frosted intro card: centered with clean breathing space on all 4 sides;
+   outer intro-panel stays transparent so the emerald doodles shine around every edge */
+section[data-testid="intro-panel"] > div:first-child:not([data-testid="intro-panel-empty-state-action-tile-group"]),
+section[data-testid="intro-panel"] > div:not([data-testid="intro-panel-empty-state-action-tile-group"]):has([data-testid="intro-md-beta-logo-light"], [data-testid="intro-md-beta-logo-dark"]) {
+  box-sizing: border-box !important;
+  max-width: 560px !important;
+  width: calc(100% - 48px) !important;
+  margin: auto !important;
+  padding: 28px 24px !important;
+  background: rgba(6, 26, 19, 0.74) !important;
+  background-image: none !important;
   border: 1px solid rgba(52, 211, 153, 0.20) !important;
-  border-radius: 24px !important;
-  box-shadow:
-    inset 0 1px 0 rgba(209, 250, 229, 0.12),
-    0 20px 48px rgba(0, 0, 0, 0.42) !important;
-  backdrop-filter: blur(20px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+  border-radius: 26px !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.48) !important;
+  backdrop-filter: blur(18px) !important;
+  -webkit-backdrop-filter: blur(18px) !important;
 }
 section[data-testid="intro-panel"] > div:first-child button:not([data-testid="intro-panel-empty-state-action-tile-group"] *),
 section[data-testid="intro-panel"] > div:first-child [role="button"]:not([data-testid="intro-panel-empty-state-action-tile-group"] *) {
@@ -1151,4 +1157,44 @@ section[data-testid="intro-panel"] {
 .message-out [aria-label*="Read" i] svg path,
 .message-out svg[aria-label*="Read" i] path {
   fill: #34d399 !important;
+}
+
+/* ================================================================
+   v1.0.11 — SILKY FROSTED CARD HOVER LIFT ON CHAT LIST ROWS
+   (approved preview: downloads/wa-chat-row-hover-preview.png)
+   Hover lifts the row as a dark emerald glass card; selected stays calm.
+   The transparent 1px base border + border-box reserve the border space
+   so rows NEVER jitter or shift width on hover.
+   ================================================================ */
+#pane-side [data-testid="cell-frame-container"] {
+  box-sizing: border-box !important;
+  border: 1px solid transparent !important;
+  border-radius: 14px !important;
+  transition: background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease !important;
+}
+#pane-side [data-testid="cell-frame-container"]:hover:not([aria-selected="true"]) {
+  background: rgba(15, 49, 38, 0.92) !important;
+  background-image: none !important;
+  border: 1px solid rgba(52, 211, 153, 0.28) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36) !important;
+  transition: background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease !important;
+}
+/* Keep the selected row calm — even while the mouse hovers it */
+#pane-side [aria-selected="true"] [data-testid="cell-frame-container"],
+#pane-side [data-testid="cell-frame-container"][aria-selected="true"],
+#pane-side [aria-selected="true"] [data-testid="cell-frame-container"]:hover,
+#pane-side [data-testid="cell-frame-container"][aria-selected="true"]:hover {
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.28) 0%, rgba(5, 150, 105, 0.18) 100%) !important;
+  border: 1px solid transparent !important;
+  box-shadow:
+    inset 0 1px 0 rgba(209, 250, 229, 0.14),
+    0 4px 14px rgba(0, 0, 0, 0.18) !important;
+}
+/* Kill any leftover rectangular hover tint behind the rounded card */
+#pane-side [role="listitem"]:hover > div:not([data-testid="cell-frame-container"]),
+#pane-side [role="row"]:hover > div:not([data-testid="cell-frame-container"]) {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
 }
