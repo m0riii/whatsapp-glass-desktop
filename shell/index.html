@@ -415,15 +415,23 @@
     .lock-screen {
       position: fixed;
       inset: 0;
-      background: var(--bg);
+      width: 100vw;
+      height: 100vh;
+      background: var(--bg) !important;
+      background-color: #eaf2fd;
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 9999;
+      z-index: 99999;
       padding: 20px;
       -webkit-app-region: drag;
+      isolation: isolate;
     }
+    html[data-theme="dark"] .lock-screen { background-color: #030a08; }
     .lock-screen.open { display: flex; }
+    /* While locked, hide every shell chrome layer too so nothing peeks out */
+    body.wg-locked .topbar,
+    body.wg-locked .rail { visibility: hidden !important; }
     .lock-card {
       -webkit-app-region: no-drag;
       width: min(340px, 100%);
@@ -794,8 +802,15 @@
     }
 
     function renderLock() {
-      document.getElementById("lockScreen").classList.toggle("open", Boolean(state.isLocked));
-      if (state.isLocked) document.getElementById("pinInput").focus();
+      const locked = Boolean(state.isLocked);
+      document.getElementById("lockScreen").classList.toggle("open", locked);
+      document.body.classList.toggle("wg-locked", locked);
+      if (locked) {
+        // Defer focus one frame so the overlay is already painted/visible
+        requestAnimationFrame(() => {
+          try { document.getElementById("pinInput").focus(); } catch (e) {}
+        });
+      }
     }
 
     document.getElementById("langBtn").addEventListener("click", () => {
