@@ -24,6 +24,7 @@ const TOPBAR_HEIGHT = 44;
 const DEFAULT_CONFIG = {
   theme: "light", // "light" = Sky-Blue CleanMyMac | "dark" = Emerald Glass
   hdMode: true,
+  audioMuted: false,
   pinHash: "", // empty = disabled
   minimizeToTray: true,
   accounts: [
@@ -219,7 +220,14 @@ function attachDevToolsShortcut(wc) {
       const isF12 = key === "F12";
       const isCtrlShiftI =
         (key === "i" || key === "I") && input.control && input.shift;
-      if (!isF12 && !isCtrlShiftI) return;
+      // v1.0.10 — Ctrl+2 toggles DevTools on the active view / shell
+      const isCtrl2 =
+        Boolean(input.control) &&
+        !input.alt &&
+        (key === "2" ||
+          input.code === "Digit2" ||
+          input.code === "Numpad2");
+      if (!isF12 && !isCtrlShiftI && !isCtrl2) return;
       try {
         event.preventDefault();
       } catch (e) {}
@@ -419,6 +427,9 @@ function createAccountView(acc) {
   });
 
   view.webContents.setUserAgent(CHROME_UA);
+  try {
+    view.webContents.setAudioMuted(Boolean(config.audioMuted));
+  } catch (e) {}
   attachDevToolsShortcut(view.webContents);
   view.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith("https://") || url.startsWith("http://")) {
@@ -636,6 +647,65 @@ ipcMain.handle("account:reload", () => {
     v.webContents.reload();
   }
 });
+
+// ---------------------------------------------------------------------------
+// v1.0.10 — real Electron cache & audio controls for the glass sidebar
+// ---------------------------------------------------------------------------
+async function readTotalCacheSize() {
+  let total = 0;
+  for (const acc of config.accounts || []) {
+    try {
+      const ses = session.fromPartition(acc.partition);
+      const bytes = await ses.getCacheSize();
+      total += Number(bytes) || 0;
+    } catch (e) {}
+  }
+  return total;
+}
+
+ipcMain.handle("cache:size", async () => {
+  try {
+    return await readTotalCacheSize();
+  } catch (e) {
+    return 0;
+  }
+});
+
+ipcMain.handle("cache:clear", async () => {
+  for (const acc of config.accounts || []) {
+    try {
+      const ses = session.fromPartition(acc.partition);
+      await ses.clearCache();
+    } catch (e) {}
+  }
+  try {
+    return await readTotalCacheSize();
+  } catch (e) {
+    return 0;
+  }
+});
+
+ipcMain.handle("audio:toggleMute", () => {
+  const active = views.get(config.activeAccountId);
+  let current = Boolean(config.audioMuted);
+  try {
+    if (active && !active.webContents.isDestroyed()) {
+      current = active.webContents.isAudioMuted();
+    }
+  } catch (e) {}
+  config.audioMuted = !current;
+  saveConfig();
+  views.forEach((v) => {
+    try {
+      if (!v.webContents.isDestroyed()) {
+        v.webContents.setAudioMuted(Boolean(config.audioMuted));
+      }
+    } catch (e) {}
+  });
+  return { muted: Boolean(config.audioMuted) };
+});
+
+ipcMain.handle("audio:state", () => ({ muted: Boolean(config.audioMuted) }));
 
 ipcMain.handle("pin:set", (_ev, pin) => {
   config.pinHash = String(pin || "").trim();
