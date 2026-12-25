@@ -205,30 +205,114 @@ function getAttachedViews() {
   }
 }
 
+// v1.0.7 — F12 / Ctrl+Shift+I toggles DevTools on the shell window AND on every
+// WhatsApp BrowserView, so any stubborn DOM element can be inspected in seconds.
+const devToolsBound = new WeakSet();
+function attachDevToolsShortcut(wc) {
+  if (!wc || wc.isDestroyed()) return;
+  if (devToolsBound.has(wc)) return;
+  devToolsBound.add(wc);
+  try {
+    wc.on("before-input-event", (event, input) => {
+      if (!input || input.type !== "keyDown") return;
+      const key = String(input.key || "");
+      const isF12 = key === "F12";
+      const isCtrlShiftI =
+        (key === "i" || key === "I") && input.control && input.shift;
+      if (!isF12 && !isCtrlShiftI) return;
+      try {
+        event.preventDefault();
+      } catch (e) {}
+      try {
+        if (wc.isDevToolsOpened()) wc.closeDevTools();
+        else wc.openDevTools({ mode: "detach" });
+      } catch (e) {}
+    });
+  } catch (e) {}
+}
+
 /**
  * Full-window lock: Electron paints a BrowserView ABOVE every DOM node of its
  * BrowserWindow, so a lock screen inside shell/index.html can never cover
- * WhatsApp Web on its own. While locked we therefore detach the view from the
- * window (and collapse its bounds as a fallback) so only the lock screen shows.
+ * WhatsApp Web on its own.
+ *
+ * v1.0.7 — "bulletproof" detach for Windows/Electron 33: moving a view offscreen
+ * AND shrinking it to 1x1, removing it through every available API (contentView,
+ * removeBrowserView, setBrowserView(null)), and running the whole detach a second
+ * time 60 ms later (in case a resize/layout handler re-attached it mid-repaint).
  */
-function detachAllViews() {
+function detachAllViewsNow() {
   if (!mainWindow || mainWindow.isDestroyed()) return;
+
+  // Any child view still parented on the window's root contentView (newer Electron
+  // represents BrowserView / WebContentsView as contentView children on Windows).
+  try {
+    const cv = mainWindow.contentView;
+    const kids = cv && cv.children ? Array.from(cv.children) : [];
+    kids.forEach((child) => {
+      try {
+        const wc = child && child.webContents;
+        const isOurs =
+          wc && Array.from(views.values()).some((v) => v.webContents === wc);
+        if (isOurs && typeof cv.removeChildView === "function") {
+          cv.removeChildView(child);
+        }
+      } catch (e) {}
+    });
+  } catch (e) {}
+
   views.forEach((v) => {
     try {
       if (!v.webContents.isDestroyed()) {
-        v.setBounds({ x: 0, y: 0, width: 0, height: 0 });
         v.setAutoResize({ width: false, height: false });
+        v.setBounds({ x: -20000, y: -20000, width: 1, height: 1 });
+        v.webContents.setBackgroundThrottling(true);
       }
     } catch (e) {}
+    // 1) contentView.removeChildView (if the view is a contentView child)
     try {
-      mainWindow.removeBrowserView(v);
+      if (
+        mainWindow.contentView &&
+        typeof mainWindow.contentView.removeChildView === "function"
+      ) {
+        mainWindow.contentView.removeChildView(v);
+      }
+    } catch (e) {}
+    // 2) classic removeBrowserView
+    try {
+      if (typeof mainWindow.removeBrowserView === "function") {
+        mainWindow.removeBrowserView(v);
+      }
     } catch (e) {}
   });
+  // 3) clear any "single" browserView slot
   try {
     if (typeof mainWindow.setBrowserView === "function") {
       mainWindow.setBrowserView(null);
     }
   } catch (e) {}
+}
+
+function detachAllViews() {
+  detachAllViewsNow();
+  // Second pass after the current IPC/render tick: catches a view that was
+  // re-attached by a resize/layout handler while Windows was still repainting.
+  setTimeout(() => {
+    if (isLocked) detachAllViewsNow();
+  }, 60);
+}
+
+function lockApp() {
+  if (!config.pinHash) return false;
+  isLocked = true;
+  detachAllViews();
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    try {
+      mainWindow.webContents.send("state:lock", true);
+      mainWindow.webContents.focus();
+    } catch (e) {}
+  }
+  return true;
 }
 
 function layoutActiveView() {
@@ -251,11 +335,20 @@ function layoutActiveView() {
   });
   if (!activeView) return;
 
+  // Never attach a view while locked (even if called from a late timer/IPC).
+  if (isLocked) {
+    detachAllViews();
+    return;
+  }
+
   try {
     if (!getAttachedViews().includes(activeView)) {
       mainWindow.addBrowserView(activeView);
     } else if (typeof mainWindow.setTopBrowserView === "function") {
       mainWindow.setTopBrowserView(activeView);
+    }
+    if (!activeView.webContents.isDestroyed()) {
+      activeView.webContents.setBackgroundThrottling(false);
     }
   } catch (e) {}
 
@@ -317,6 +410,7 @@ function createAccountView(acc) {
   });
 
   view.webContents.setUserAgent(CHROME_UA);
+  attachDevToolsShortcut(view.webContents);
   view.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith("https://") || url.startsWith("http://")) {
       shell.openExternal(url);
@@ -351,6 +445,15 @@ function createAccountView(acc) {
 
   views.set(acc.id, view);
   unreadByAcc.set(acc.id, 0);
+  // While locked the view is deliberately NEVER attached or shown: keep it
+  // offscreen until the user unlocks.
+  if (isLocked) {
+    try {
+      view.setAutoResize({ width: false, height: false });
+      view.setBounds({ x: -20000, y: -20000, width: 1, height: 1 });
+      view.webContents.setBackgroundThrottling(true);
+    } catch (e) {}
+  }
   view.webContents.loadURL(WA_URL);
   return view;
 }
@@ -385,12 +488,7 @@ function createTray() {
       label: "قفل کردن برنامه",
       enabled: Boolean(config.pinHash),
       click: () => {
-        if (config.pinHash) {
-          isLocked = true;
-          detachAllViews();
-          layoutActiveView();
-          if (mainWindow) mainWindow.webContents.send("state:lock", true);
-        }
+        lockApp();
       }
     },
     { type: "separator" },
@@ -433,8 +531,17 @@ function createWindow() {
   });
 
   mainWindow.loadFile(path.join(__dirname, "shell", "index.html"));
+  attachDevToolsShortcut(mainWindow.webContents);
 
   mainWindow.webContents.once("did-finish-load", () => {
+    // While locked, create the views without ever attaching them to the window.
+    if (isLocked) {
+      config.accounts.forEach((acc) => createAccountView(acc));
+      mainWindow.webContents.send("state:config", config);
+      mainWindow.webContents.send("state:lock", true);
+      detachAllViews();
+      return;
+    }
     config.accounts.forEach((acc) => createAccountView(acc));
     mainWindow.webContents.send("state:config", config);
     mainWindow.webContents.send("state:lock", isLocked);
@@ -442,6 +549,10 @@ function createWindow() {
   });
 
   mainWindow.on("resize", layoutActiveView);
+  mainWindow.on("show", () => {
+    if (isLocked) detachAllViews();
+    else layoutActiveView();
+  });
   mainWindow.on("close", (ev) => {
     if (!isQuitting && config.minimizeToTray) {
       ev.preventDefault();
@@ -514,17 +625,18 @@ ipcMain.handle("pin:set", (_ev, pin) => {
 });
 
 ipcMain.handle("pin:lock", () => {
-  if (!config.pinHash) return false;
-  isLocked = true;
-  detachAllViews();
-  layoutActiveView();
-  return true;
+  return lockApp();
 });
 
 ipcMain.handle("pin:unlock", (_ev, pin) => {
   if (!config.pinHash || String(pin || "").trim() === config.pinHash) {
     isLocked = false;
     layoutActiveView();
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      try {
+        mainWindow.webContents.send("state:lock", false);
+      } catch (e) {}
+    }
     return true;
   }
   return false;
