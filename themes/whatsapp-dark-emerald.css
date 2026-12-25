@@ -39,8 +39,9 @@ body.dark,
   --panel-header-background: rgba(5, 19, 14, 0.94) !important;
   --panel-background: #05130e !important;
   --panel-background-deeper: #030c09 !important;
-  --conversation-panel-background: #030d09 !important;
-  --chat-background: #030d09 !important;
+  --conversation-panel-background: #040d0a !important;
+  --chat-background: #040d0a !important;
+  --WDS-systems-chat-background-wallpaper: transparent !important;
   --incoming-background: rgba(10, 38, 28, 0.90) !important;
   --outgoing-background: rgba(6, 118, 86, 0.92) !important;
   --outgoing-background-deeper: rgba(5, 92, 67, 0.96) !important;
@@ -60,7 +61,9 @@ body.dark,
   --icon: #b7dfd0 !important;
   --icon-high-emphasis: #ecfdf5 !important;
   --icon-lighter: #86b5a3 !important;
-  --icon-ack: #34d399 !important;
+  --icon-ack: #53bdeb !important;
+  --ack-blue: #53bdeb !important;
+  --WDS-content-action-default-read: #53bdeb !important;
   --link: #34d399 !important;
   --compose-input-background: #0a251c !important;
   --compose-input-border: rgba(52, 211, 153, 0.22) !important;
@@ -361,21 +364,35 @@ header svg,
   border-radius: 12px !important;
 }
 
-/* Main conversation area */
-#main,
+/* Main conversation area — deep obsidian-emerald base; wrappers transparent so doodles show through cleanly */
+#main {
+  background: #040d0a !important;
+  background-color: #040d0a !important;
+  color: #ecfdf5 !important;
+}
+#main > div:not([data-asset-chat-background-dark]):not([data-asset-chat-background-light]),
+#main > div > div:not([data-asset-chat-background-dark]):not([data-asset-chat-background-light]),
 [data-testid="conversation-panel-wrapper"],
 [data-testid="conversation-panel-body"],
-[data-testid="conversation-panel-messages"] {
-  background: linear-gradient(160deg, #03100b 0%, #04150f 55%, #020b08 100%) !important;
+[data-testid="conversation-panel-messages"],
+#main [role="application"],
+section[data-testid="intro-panel"],
+section[data-testid="intro-panel"] > div,
+[data-testid="intro-panel-empty-state-action-tile-group"] {
+  background-color: transparent !important;
+  background-image: none !important;
 }
 
-/* Hide WhatsApp's partial doodle overlay (including inline background-image layers) so the glass gradient runs seamlessly edge-to-edge */
+/* ===== Classic WhatsApp doodle background — KEPT visible, subtle emerald tint, full-height ===== */
 [data-asset-chat-background-dark="true"],
 [data-asset-chat-background-light="true"],
 [data-testid="conversation-panel-messages"] [style*="background-image"] {
-  display: none !important;
-  opacity: 0 !important;
-  background-image: none !important;
+  display: block !important;
+  opacity: 0.24 !important;
+  background-color: transparent !important;
+  background-size: auto !important;
+  filter: sepia(1) hue-rotate(98deg) saturate(2.2) brightness(0.95) !important;
+  pointer-events: none !important;
 }
 
 /* Top conversation header */
@@ -511,3 +528,269 @@ span[data-icon="tail-out"] {
   border-radius: 999px !important;
 }
 ::-webkit-scrollbar-track { background: transparent !important; }
+
+/* ================================================================
+   v1.0.5 — Seamless glass pills, clean filter row, full doodles,
+   obsidian-emerald empty state, bright cyan read checkmarks
+   ================================================================ */
+
+/* --- Filter pills row: outer containers MUST stay transparent (no rectangular box) --- */
+#side [role="tablist"],
+#side [data-testid="chat-list-filters"],
+#side [data-testid*="filter"]:not(button),
+#side [aria-label*="filter" i]:not(button),
+#side div[role="tablist"] > div,
+[data-testid="chat-list-filters"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* --- Filter pills: real buttons only, clean floating glass capsules --- */
+#side [role="tablist"] button,
+#side [data-testid="chat-list-filters"] button,
+[data-testid="chat-list-filters"] button,
+#side [data-testid*="filter" i] button,
+#side button[aria-pressed],
+[aria-label*="filter" i] button,
+#side div[role="tablist"] > div > button {
+  background: linear-gradient(180deg, rgba(16, 56, 43, 0.92) 0%, rgba(8, 33, 25, 0.94) 100%) !important;
+  background-color: rgba(10, 38, 29, 0.94) !important;
+  color: #d1fae5 !important;
+  -webkit-text-fill-color: #d1fae5 !important;
+  border: 1px solid rgba(52, 211, 153, 0.22) !important;
+  border-radius: 999px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(209, 250, 229, 0.10),
+    0 2px 8px rgba(0, 0, 0, 0.22) !important;
+  backdrop-filter: blur(14px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
+  font-weight: 700 !important;
+  min-height: 34px !important;
+  padding: 6px 14px !important;
+}
+#side [role="tablist"] button *,
+#side [data-testid="chat-list-filters"] button *,
+[data-testid="chat-list-filters"] button *,
+#side button[aria-pressed] *,
+[aria-label*="filter" i] button *,
+#side div[role="tablist"] > div > button * {
+  color: #d1fae5 !important;
+  -webkit-text-fill-color: #d1fae5 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#side [role="tablist"] button svg,
+#side [data-testid="chat-list-filters"] button svg,
+[data-testid="chat-list-filters"] button svg,
+#side div[role="tablist"] > div > button svg {
+  color: #d1fae5 !important;
+}
+
+/* Active pill: glossy emerald capsule with zero outer box/halo */
+#side [role="tablist"] button[aria-selected="true"],
+#side [role="tablist"] button[aria-pressed="true"],
+#side [role="tablist"] button[data-active="true"],
+#side [data-testid="chat-list-filters"] button[aria-pressed="true"],
+#side [data-testid="chat-list-filters"] button[aria-selected="true"],
+[data-testid="chat-list-filters"] button[aria-pressed="true"],
+[data-testid="chat-list-filters"] button[aria-selected="true"],
+#side button[aria-pressed="true"] {
+  background:
+    radial-gradient(120% 90% at 50% -10%, rgba(255,255,255,0.46) 0%, rgba(255,255,255,0.10) 42%, rgba(255,255,255,0) 62%),
+    linear-gradient(140deg, #6ee7b7 0%, #10b981 40%, #059669 76%, #047857 100%) !important;
+  background-color: #059669 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid rgba(209, 250, 229, 0.56) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.82),
+    inset 0 -2px 4px rgba(2, 44, 34, 0.30),
+    0 4px 12px rgba(16, 185, 129, 0.32) !important;
+}
+#side [role="tablist"] button[aria-selected="true"] *,
+#side [role="tablist"] button[aria-pressed="true"] *,
+#side [role="tablist"] button[data-active="true"] *,
+#side [data-testid="chat-list-filters"] button[aria-pressed="true"] *,
+#side [data-testid="chat-list-filters"] button[aria-selected="true"] *,
+[data-testid="chat-list-filters"] button[aria-pressed="true"] *,
+[data-testid="chat-list-filters"] button[aria-selected="true"] *,
+#side button[aria-pressed="true"] * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#side [role="tablist"] button[aria-selected="true"] svg,
+#side [role="tablist"] button[aria-pressed="true"] svg,
+#side [role="tablist"] button[data-active="true"] svg,
+#side [data-testid="chat-list-filters"] button[aria-pressed="true"] svg,
+#side [data-testid="chat-list-filters"] button[aria-selected="true"] svg,
+#side button[aria-pressed="true"] svg {
+  color: #ffffff !important;
+}
+
+/* Trailing "+" filter: crisp circle matching pill height/softness */
+#side [role="tablist"] button:has(svg),
+#side [data-testid="chat-list-filters"] button:has(svg),
+[data-testid="chat-list-filters"] button:has(svg),
+#side [data-testid*="filter" i] button:has(svg),
+[aria-label*="filter" i] button:has(svg),
+#side [role="tablist"] > button:last-child,
+[data-testid="chat-list-filters"] > button:last-child {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Top "+" New chat button wrapper: no stray square border/focus ring */
+#side header div:has(> button[aria-label*="New chat" i]),
+#side header div:has(> button[data-tab="2"]) {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+#side header button[aria-label*="New chat" i],
+#side header button[data-tab="2"] {
+  border-radius: 999px !important;
+  overflow: hidden !important;
+}
+
+/* --- Chat rows: single seamless floating glass pill (no inner seam/notch) --- */
+#pane-side [data-testid="cell-frame-container"],
+#pane-side [role="listitem"] > div > div:not(:has([data-testid="cell-frame-container"])) {
+  border-radius: 14px !important;
+  margin: 2px 8px !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  transition: background 0.18s ease, box-shadow 0.18s ease !important;
+}
+
+/* Flatten every inner wrapper inside chat rows so nothing draws its own rectangle */
+#pane-side [data-testid="cell-frame-container"] > div,
+#pane-side [data-testid="cell-frame-container"] > div > div,
+#pane-side [data-testid="cell-frame-container"] > div > div > div,
+#pane-side [role="listitem"] > div > div > div,
+#pane-side [data-testid="cell-frame-primary"],
+#pane-side [data-testid="cell-frame-primary"] > div,
+#pane-side [data-testid="cell-frame-secondary"],
+#pane-side [data-testid="cell-frame-secondary"] > div,
+#pane-side [data-testid="cell-frame-title"],
+#pane-side [data-testid="cell-frame-timestamp"],
+#pane-side [role="row"] > div:not([data-testid="cell-frame-container"]):not(:has([data-testid="cell-frame-container"])) {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+#pane-side [data-testid="cell-frame-container"]:hover,
+#pane-side [role="listitem"]:hover > div > div:not(:has([data-testid="cell-frame-container"])) {
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.16) 0%, rgba(16, 185, 129, 0.10) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(209, 250, 229, 0.10) !important;
+}
+#pane-side [aria-selected="true"] [data-testid="cell-frame-container"],
+#pane-side [data-testid="cell-frame-container"][aria-selected="true"],
+#pane-side [role="listitem"][aria-selected="true"] > div > div,
+#pane-side [aria-selected="true"] > div > div:not(:has([data-testid="cell-frame-container"])) {
+  background: linear-gradient(180deg, rgba(16, 185, 129, 0.28) 0%, rgba(5, 150, 105, 0.18) 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(209, 250, 229, 0.14),
+    0 4px 14px rgba(0, 0, 0, 0.18) !important;
+}
+/* Inner wrappers stay transparent even when the row is selected */
+#pane-side [aria-selected="true"] [data-testid="cell-frame-container"] > div,
+#pane-side [aria-selected="true"] [data-testid="cell-frame-container"] > div > div,
+#pane-side [aria-selected="true"] [data-testid="cell-frame-primary"],
+#pane-side [aria-selected="true"] [data-testid="cell-frame-secondary"] {
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* --- Empty state: obsidian-emerald canvas + glass card + emerald Go to Calls --- */
+section[data-testid="intro-panel"] {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+section[data-testid="intro-panel"] > div:first-child:not([data-testid="intro-panel-empty-state-action-tile-group"]) {
+  background:
+    linear-gradient(180deg, rgba(9, 34, 26, 0.80) 0%, rgba(5, 20, 15, 0.84) 100%) !important;
+  border: 1px solid rgba(52, 211, 153, 0.20) !important;
+  border-radius: 24px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(209, 250, 229, 0.12),
+    0 20px 48px rgba(0, 0, 0, 0.42) !important;
+  backdrop-filter: blur(20px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(140%) !important;
+}
+section[data-testid="intro-panel"] > div:first-child button,
+section[data-testid="intro-panel"] > div:first-child [role="button"] {
+  background:
+    radial-gradient(120% 90% at 50% -10%, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.10) 42%, rgba(255,255,255,0) 62%),
+    linear-gradient(135deg, #34d399 0%, #10b981 55%, #059669 100%) !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid rgba(209, 250, 229, 0.50) !important;
+  border-radius: 999px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.72),
+    0 8px 20px rgba(16, 185, 129, 0.34) !important;
+  font-weight: 700 !important;
+}
+section[data-testid="intro-panel"] > div:first-child button *,
+section[data-testid="intro-panel"] > div:first-child [role="button"] * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: transparent !important;
+}
+
+/* --- Read checkmarks (✓✓) bright cyan only when READ; delivered ticks stay muted --- */
+[aria-label*="Read" i] svg,
+[aria-label*="Read" i] svg path,
+[aria-label*="Seen" i] svg,
+[aria-label*="Seen" i] svg path,
+[data-testid="msg-dblcheck-ack"],
+[data-testid="msg-dblcheck-ack"] svg,
+[data-testid="msg-dblcheck-ack"] svg path,
+[data-icon="msg-dblcheck-ack"],
+[data-icon="msg-dblcheck-ack"] svg,
+[data-icon="msg-dblcheck-ack"] svg path,
+[data-testid="msg-dblcheck"] path[fill="#53bdeb"] {
+  color: #53bdeb !important;
+  -webkit-text-fill-color: #53bdeb !important;
+}
+[aria-label*="Read" i] svg path,
+[aria-label*="Seen" i] svg path,
+[data-testid="msg-dblcheck-ack"] svg path,
+[data-icon="msg-dblcheck-ack"] svg path {
+  fill: #53bdeb !important;
+}
+
+/* Any outer row wrapper that still contains the pill stays clear on hover (no outer box) */
+#pane-side [role="row"]:hover > div:has([data-testid="cell-frame-container"]),
+#pane-side [role="row"] > div:has([data-testid="cell-frame-container"]) {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}

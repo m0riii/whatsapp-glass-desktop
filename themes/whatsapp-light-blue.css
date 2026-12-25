@@ -1,4 +1,4 @@
-/* WhatsApp Web — Sky-White & Royal Blue Glass Theme v1.0.4
+/* WhatsApp Web — Sky-White & Royal Blue Glass Theme v1.0.5
    (2026 WDS + Legacy Full Override · Light Mode Hardened: no emerald/dark leaks) */
 :root,
 :root.dark,
@@ -43,9 +43,10 @@ body.dark,
   --panel-background: #f0f6ff !important;
   --panel-background-colored: #2563eb !important;
   --panel-background-deeper: #e4eefc !important;
-  --conversation-panel-background: #e6f0fc !important;
+  --conversation-panel-background: #eef5ff !important;
   --conversation-panel-border: rgba(37, 99, 235, 0.12) !important;
-  --chat-background: #e6f0fc !important;
+  --chat-background: #eef5ff !important;
+  --WDS-systems-chat-background-wallpaper: transparent !important;
   --incoming-background: rgba(255, 255, 255, 0.92) !important;
   --incoming-background-deeper: #e0ecff !important;
   --outgoing-background: #2563eb !important;
@@ -69,7 +70,9 @@ body.dark,
   --button-round-background: #2563eb !important;
   --badge-pending: #0ea5e9 !important;
   --icon: #334155 !important;
-  --icon-ack: #2563eb !important;
+  --icon-ack: #0ea5e9 !important;
+  --ack-blue: #0ea5e9 !important;
+  --WDS-content-action-default-read: #0ea5e9 !important;
   --icon-high-emphasis: #0f172a !important;
   --icon-lighter: #64748b !important;
   --icon-fixed: #2563eb !important;
@@ -150,16 +153,23 @@ header,
   -webkit-text-fill-color: #0f172a !important;
 }
 
-/* Main conversation area — seamless edge-to-edge light sky-blue, zero dark blocks */
-#main,
-#main > div,
+/* Main conversation area — airy ice-blue base, zero warm beige, zero dark blocks; doodles show through */
+#main {
+  background: #eef5ff !important;
+  background-color: #eef5ff !important;
+  color: #0f172a !important;
+}
+#main > div:not([data-asset-chat-background-dark]):not([data-asset-chat-background-light]),
+#main > div > div:not([data-asset-chat-background-dark]):not([data-asset-chat-background-light]),
 [data-testid="conversation-panel-wrapper"],
 [data-testid="conversation-panel-body"],
 [data-testid="conversation-panel-messages"],
-#main [role="application"] {
-  background: linear-gradient(160deg, #edf4ff 0%, #e1edfd 55%, #eef5ff 100%) !important;
-  background-color: #eaf2fd !important;
-  color: #0f172a !important;
+#main [role="application"],
+section[data-testid="intro-panel"],
+section[data-testid="intro-panel"] > div,
+[data-testid="intro-panel-empty-state-action-tile-group"] {
+  background-color: transparent !important;
+  background-image: none !important;
 }
 
 /* Direct inner scroll containers of the message list stay transparent over #main,
@@ -170,13 +180,16 @@ header,
   background-image: none !important;
 }
 
-/* Hide WhatsApp's partial doodle overlay (including inline background-image layers) so the glass gradient runs seamlessly edge-to-edge */
+/* ===== Classic WhatsApp doodle background — KEPT visible, sky-blue tint, full-height ===== */
 [data-asset-chat-background-dark="true"],
 [data-asset-chat-background-light="true"],
 [data-testid="conversation-panel-messages"] [style*="background-image"] {
-  display: none !important;
-  opacity: 0 !important;
-  background-image: none !important;
+  display: block !important;
+  opacity: 0.52 !important;
+  background-color: transparent !important;
+  background-size: auto !important;
+  filter: hue-rotate(178deg) saturate(1.35) brightness(1.03) !important;
+  pointer-events: none !important;
 }
 
 /* Top conversation header */
@@ -700,3 +713,190 @@ span[data-icon="tail-out"] {
   border-radius: 999px !important;
 }
 ::-webkit-scrollbar-track { background: transparent !important; }
+
+/* ================================================================
+   v1.0.5 — Seamless glass pills, clean filter row, full doodles,
+   ice-blue empty state, bright sky-blue read checkmarks
+   ================================================================ */
+
+/* --- Filter pills row: outer containers MUST stay transparent (no rectangular box) --- */
+#side [role="tablist"],
+#side [data-testid="chat-list-filters"],
+#side [data-testid*="filter"]:not(button),
+#side [aria-label*="filter" i]:not(button),
+#side div[role="tablist"] > div,
+[data-testid="chat-list-filters"] {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Ensure filter buttons stay rounded floating glass pills (never a rectangular container) */
+#side [role="tablist"] button,
+#side [data-testid="chat-list-filters"] button,
+[data-testid="chat-list-filters"] button,
+#side [data-testid*="filter" i] button,
+#side button[aria-pressed],
+[aria-label*="filter" i] button,
+#side div[role="tablist"] > div > button {
+  border-radius: 999px !important;
+}
+
+/* Trailing "+" filter: crisp circle matching pill height/softness */
+#side [role="tablist"] button:has(svg),
+#side [data-testid="chat-list-filters"] button:has(svg),
+[data-testid="chat-list-filters"] button:has(svg),
+#side [data-testid*="filter" i] button:has(svg),
+[aria-label*="filter" i] button:has(svg),
+#side [role="tablist"] > button:last-child,
+[data-testid="chat-list-filters"] > button:last-child {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Top "+" New chat button wrapper: no stray square border/focus ring */
+#side header div:has(> button[aria-label*="New chat" i]),
+#side header div:has(> button[data-tab="2"]) {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+#side header button[aria-label*="New chat" i],
+#side header button[data-tab="2"] {
+  border-radius: 999px !important;
+  overflow: hidden !important;
+}
+
+/* --- Chat rows: single seamless floating glass pill (no inner seam/notch) --- */
+#pane-side [data-testid="cell-frame-container"],
+#pane-side [role="listitem"] > div > div:not(:has([data-testid="cell-frame-container"])) {
+  border-radius: 14px !important;
+  margin: 2px 8px !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  transition: background 0.18s ease, box-shadow 0.18s ease !important;
+}
+
+/* Flatten every inner wrapper inside chat rows so nothing draws its own rectangle */
+#pane-side [data-testid="cell-frame-container"] > div,
+#pane-side [data-testid="cell-frame-container"] > div > div,
+#pane-side [data-testid="cell-frame-container"] > div > div > div,
+#pane-side [role="listitem"] > div > div > div,
+#pane-side [data-testid="cell-frame-primary"],
+#pane-side [data-testid="cell-frame-primary"] > div,
+#pane-side [data-testid="cell-frame-secondary"],
+#pane-side [data-testid="cell-frame-secondary"] > div,
+#pane-side [data-testid="cell-frame-title"],
+#pane-side [data-testid="cell-frame-timestamp"],
+#pane-side [role="row"] > div:not([data-testid="cell-frame-container"]):not(:has([data-testid="cell-frame-container"])) {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+#pane-side [data-testid="cell-frame-container"]:hover,
+#pane-side [role="listitem"]:hover > div > div:not(:has([data-testid="cell-frame-container"])) {
+  background: linear-gradient(180deg, rgba(37, 99, 235, 0.10) 0%, rgba(37, 99, 235, 0.06) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
+}
+#pane-side [aria-selected="true"] [data-testid="cell-frame-container"],
+#pane-side [data-testid="cell-frame-container"][aria-selected="true"],
+#pane-side [role="listitem"][aria-selected="true"] > div > div,
+#pane-side [aria-selected="true"] > div > div:not(:has([data-testid="cell-frame-container"])) {
+  background: linear-gradient(180deg, rgba(37, 99, 235, 0.16) 0%, rgba(37, 99, 235, 0.10) 100%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 4px 14px rgba(30, 58, 138, 0.10) !important;
+}
+#pane-side [aria-selected="true"] [data-testid="cell-frame-container"] > div,
+#pane-side [aria-selected="true"] [data-testid="cell-frame-container"] > div > div,
+#pane-side [aria-selected="true"] [data-testid="cell-frame-primary"],
+#pane-side [aria-selected="true"] [data-testid="cell-frame-secondary"] {
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+#pane-side [role="row"]:hover > div:has([data-testid="cell-frame-container"]),
+#pane-side [role="row"] > div:has([data-testid="cell-frame-container"]) {
+  background: transparent !important;
+  background-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* --- Empty state: airy ice-blue canvas + white glass card + soft sky-blue Go to Calls --- */
+section[data-testid="intro-panel"] {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+section[data-testid="intro-panel"] > div:first-child:not([data-testid="intro-panel-empty-state-action-tile-group"]) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(238, 245, 255, 0.84) 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  border-radius: 24px !important;
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 20px 48px rgba(30, 58, 138, 0.14) !important;
+  backdrop-filter: blur(20px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+}
+section[data-testid="intro-panel"] > div:first-child button,
+section[data-testid="intro-panel"] > div:first-child [role="button"] {
+  background:
+    radial-gradient(120% 90% at 50% -10%, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0.18) 42%, rgba(255,255,255,0) 62%),
+    linear-gradient(135deg, #7dd3fc 0%, #38bdf8 42%, #0ea5e9 78%, #2563eb 100%) !important;
+  background-color: #0ea5e9 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.78) !important;
+  border-radius: 999px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 8px 20px rgba(14, 165, 233, 0.32) !important;
+  font-weight: 700 !important;
+}
+section[data-testid="intro-panel"] > div:first-child button *,
+section[data-testid="intro-panel"] > div:first-child [role="button"] * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: transparent !important;
+}
+
+/* --- Read checkmarks (✓✓) bright sky-blue only when READ; delivered ticks stay muted --- */
+[aria-label*="Read" i] svg,
+[aria-label*="Read" i] svg path,
+[aria-label*="Seen" i] svg,
+[aria-label*="Seen" i] svg path,
+[data-testid="msg-dblcheck-ack"],
+[data-testid="msg-dblcheck-ack"] svg,
+[data-testid="msg-dblcheck-ack"] svg path,
+[data-icon="msg-dblcheck-ack"],
+[data-icon="msg-dblcheck-ack"] svg,
+[data-icon="msg-dblcheck-ack"] svg path,
+[data-testid="msg-dblcheck"] path[fill="#0ea5e9"] {
+  color: #0ea5e9 !important;
+  -webkit-text-fill-color: #0ea5e9 !important;
+}
+[aria-label*="Read" i] svg path,
+[aria-label*="Seen" i] svg path,
+[data-testid="msg-dblcheck-ack"] svg path,
+[data-icon="msg-dblcheck-ack"] svg path {
+  fill: #0ea5e9 !important;
+}
