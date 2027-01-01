@@ -6,7 +6,8 @@ contextBridge.exposeInMainWorld("waGlass", {
   maximize: () => ipcRenderer.send("win:maximize"),
   close: () => ipcRenderer.send("win:close"),
   toggleTheme: () => ipcRenderer.invoke("theme:toggle"),
-  toggleHD: () => ipcRenderer.invoke("hd:toggle"),
+  // v1.0.15 — real Always on Top pin (replaces decorative HD Send toggle)
+  toggleAlwaysOnTop: () => ipcRenderer.invoke("window:toggleAlwaysOnTop"),
   switchAccount: (id) => ipcRenderer.invoke("account:switch", id),
   addAccount: (name) => ipcRenderer.invoke("account:add", name),
   reloadAccount: () => ipcRenderer.invoke("account:reload"),

@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WhatsApp Glass Notification</title>
+  <style>
+    @font-face {
+      font-family: "Vazirmatn";
+      src: url("../assets/fonts/Vazirmatn-Regular.ttf") format("truetype");
+      font-weight: 400 500;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Vazirmatn";
+      src: url("../assets/fonts/Vazirmatn-Bold.ttf") format("truetype");
+      font-weight: 600 900;
+      font-display: swap;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* v1.0.15 — pure sky-blue Liquid Glass (light) */
+    :root {
+      --card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(238, 248, 253, 0.93) 100%);
+      --card-border: rgba(255, 255, 255, 0.98);
+      --card-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0) 46%);
+      --card-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 1),
+        inset 0 -8px 16px rgba(186, 230, 253, 0.34),
+        0 16px 34px rgba(2, 132, 199, 0.26),
+        0 0 0 1px rgba(2, 132, 199, 0.10);
+      --text: #0c2336;
+      --body: #2b4a63;
+      --muted: #5b7387;
+      --badge-bg: rgba(2, 132, 199, 0.12);
+      --badge-text: #0369a1;
+      --badge-border: rgba(2, 132, 199, 0.18);
+      --avatar-grad: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+      --avatar-ring: rgba(255, 255, 255, 0.95);
+      --close-hover: rgba(2, 132, 199, 0.12);
+    }
+
+    /* v1.0.15 — emerald-black Liquid Glass (dark) */
+    html[data-theme="dark"] {
+      --card-bg: linear-gradient(180deg, rgba(11, 34, 27, 0.96) 0%, rgba(4, 17, 12, 0.96) 100%);
+      --card-border: rgba(52, 211, 153, 0.26);
+      --card-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0) 46%);
+      --card-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.14),
+        0 16px 34px rgba(0, 0, 0, 0.55),
+        0 0 24px rgba(16, 185, 129, 0.20),
+        0 0 0 1px rgba(52, 211, 153, 0.10);
+      --text: #ecfdf5;
+      --body: #b9d8ca;
+      --muted: #84b3a1;
+      --badge-bg: rgba(52, 211, 153, 0.16);
+      --badge-text: #a7f3d0;
+      --badge-border: rgba(52, 211, 153, 0.26);
+      --avatar-grad: linear-gradient(135deg, #34d399 0%, #059669 100%);
+      --avatar-ring: rgba(255, 255, 255, 0.18);
+      --close-hover: rgba(52, 211, 153, 0.16);
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      overflow: hidden;
+      font-family: "Vazirmatn", -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      user-select: none;
+    }
+
+    .card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      color: var(--text);
+      cursor: pointer;
+      overflow: hidden;
+      direction: rtl;
+      opacity: 0;
+      will-change: transform, opacity;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--card-sheen);
+      pointer-events: none;
+    }
+    .card::after {
+      content: "";
+      position: absolute;
+      right: 14px;
+      left: 14px;
+      top: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.85) 50%, transparent 100%);
+      opacity: 0.75;
+      pointer-events: none;
+    }
+    html[data-theme="dark"] .card::after { opacity: 0.35; }
+    .card.entering { animation: bannerIn 0.36s cubic-bezier(0.34, 1.42, 0.5, 1) both; }
+    .card.leaving { animation: bannerOut 0.22s ease both; pointer-events: none; }
+    @keyframes bannerIn {
+      0% { opacity: 0; transform: translateY(-16px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes bannerOut {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-10px) scale(0.96); }
+    }
+
+    .avatar-wrap {
+      position: relative;
+      flex: 0 0 auto;
+      width: 52px;
+      height: 52px;
+      z-index: 1;
+    }
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      background: var(--avatar-grad);
+      border: 1.5px solid var(--avatar-ring);
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.22);
+    }
+    .avatar[hidden] { display: none; }
+    .avatar-fallback {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1;
+      color: #ffffff;
+      background: var(--avatar-grad);
+      border: 1.5px solid var(--avatar-ring);
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.24);
+    }
+    .avatar-fallback[hidden] { display: none; }
+
+    .content {
+      position: relative;
+      z-index: 1;
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .sender {
+      font-size: 0.82rem;
+      font-weight: 800;
+      line-height: 1.35;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      flex: 0 1 auto;
+    }
+    .acc-badge {
+      flex: 0 0 auto;
+      font-size: 0.52rem;
+      font-weight: 800;
+      line-height: 1;
+      padding: 3px 6px;
+      border-radius: 999px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid var(--badge-border);
+      white-space: nowrap;
+    }
+    .acc-badge[hidden] { display: none; }
+    .time {
+      flex: 0 0 auto;
+      margin-inline-start: auto;
+      font-size: 0.56rem;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--muted);
+      direction: ltr;
+    }
+    .msg {
+      font-size: 0.70rem;
+      font-weight: 500;
+      line-height: 1.5;
+      color: var(--body);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+      unicode-bidi: plaintext;
+    }
+    .msg[hidden] { display: none; }
+
+    .close {
+      position: relative;
+      z-index: 1;
+      flex: 0 0 auto;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border-radius: 50%;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      display: grid;
+      place-items: center;
+      line-height: 0;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .close:hover { background: var(--close-hover); color: var(--text); transform: scale(1.08); }
+    .close:active { transform: scale(0.9); }
+    .close svg { width: 11px; height: 11px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="card" id="card" role="alert" aria-live="assertive">
+    <div class="avatar-wrap">
+      <img class="avatar" id="avatarImg" alt="" hidden />
+      <span class="avatar-fallback" id="avatarFallback" aria-hidden="true">W</span>
+    </div>
+    <div class="content">
+      <div class="head">
+        <span class="sender" id="sender" dir="auto"></span>
+        <span class="acc-badge" id="accBadge" hidden></span>
+        <span class="time" id="time"></span>
+      </div>
+      <div class="msg" id="msg" dir="auto"></div>
+    </div>
+    <button class="close" id="closeBtn" type="button" title="بستن" aria-label="بستن">
+      <svg viewBox="0 0 12 12" aria-hidden="true">
+        <path d="M2.4 2.4 L9.6 9.6 M9.6 2.4 L2.4 9.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+      </svg>
+    </button>
+  </div>
+
+  <script>
+    const card = document.getElementById("card");
+    const img = document.getElementById("avatarImg");
+    const fallback = document.getElementById("avatarFallback");
+    const senderEl = document.getElementById("sender");
+    const msgEl = document.getElementById("msg");
+    const badgeEl = document.getElementById("accBadge");
+    const timeEl = document.getElementById("time");
+
+    let current = null;
+    let leaving = false;
+
+    function setTheme(theme) {
+      document.documentElement.dataset.theme = theme === "dark" ? "dark" : "light";
+    }
+
+    function initialOf(name) {
+      const s = String(name || "").trim();
+      if (!s) return "W";
+      try { return Array.from(s)[0]; } catch (e) { return s.charAt(0); }
+    }
+
+    function showAvatar(src, name) {
+      if (src && /^data:image\//i.test(src)) {
+        img.onload = function () {
+          img.hidden = false;
+          fallback.hidden = true;
+        };
+        img.onerror = function () {
+          img.hidden = true;
+          fallback.hidden = false;
+        };
+        img.src = src;
+        return;
+      }
+      img.hidden = true;
+      img.removeAttribute("src");
+      fallback.hidden = false;
+      fallback.textContent = initialOf(name);
+    }
+
+    function render(data) {
+      if (!data) return;
+      current = data;
+      leaving = false;
+      setTheme(data.theme);
+      const name = data.sender || data.accName || "WhatsApp";
+      senderEl.textContent = name;
+      msgEl.textContent = data.body || "";
+      msgEl.hidden = !data.body;
+      badgeEl.textContent = data.accName || "";
+      badgeEl.hidden = !data.accName;
+      timeEl.textContent = data.time || "";
+      showAvatar(data.icon || "", name);
+      card.classList.remove("leaving", "entering");
+      void card.offsetWidth;
+      card.classList.add("entering");
+    }
+
+    card.addEventListener("click", function () {
+      if (leaving) return;
+      try { window.waNotify && window.waNotify.click(); } catch (e) {}
+    });
+
+    document.getElementById("closeBtn").addEventListener("click", function (e) {
+      e.stopPropagation();
+      leaving = true;
+      card.classList.remove("entering");
+      card.classList.add("leaving");
+      try { window.waNotify && window.waNotify.dismiss(); } catch (err) {}
+    });
+
+    if (window.waNotify) {
+      window.waNotify.onShow(render);
+      window.waNotify.onHide(function () {
+        leaving = true;
+        card.classList.remove("entering");
+        card.classList.add("leaving");
+      });
+      window.waNotify.onIcon(function (d) {
+        if (!current || !d || d.id !== current.id || !d.icon) return;
+        current.icon = d.icon;
+        showAvatar(d.icon, current.sender || current.accName || "W");
+        if (!card.classList.contains("leaving")) {
+          card.classList.remove("entering");
+          void card.offsetWidth;
+          card.classList.add("entering");
+        }
+      });
+      window.waNotify.onConfig(function (cfg) {
+        if (cfg && cfg.theme) setTheme(cfg.theme);
+      });
+    }
+  </script>
+</body>
+</html>
