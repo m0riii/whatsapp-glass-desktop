@@ -13,8 +13,30 @@ const {
 } = require("electron");
 const path = require("path");
 const fs = require("fs");
+const https = require("https");
 
 const WA_URL = "https://web.whatsapp.com/";
+
+// v1.0.13 — official release feed for the in-app updater (electron-updater)
+const RELEASES_REPO = "m0riii/whatsapp-glass-desktop";
+const RELEASE_PAGE_URL = `https://github.com/${RELEASES_REPO}/releases/latest`;
+
+// v1.0.13 — SVG paint servers for the two-tone read receipts (✓✓).
+// WhatsApp renders [data-icon="msg-dblcheck-ack"] as ONE combined <path>, so a
+// plain fill cannot split the two ticks. These objectBoundingBox gradients are
+// injected once per page and referenced from the theme CSS via fill: url(#id).
+// The gradient axis (0.2361,0.3080 → 1.1670,1.4464) was measured perpendicular
+// to the tick strokes, so the color change falls exactly in the empty gap
+// between tick 1 and tick 2 (offsets 0.509 → 0.547).
+const TICK_GRADIENT_DEFS =
+  "<defs>" +
+  '<linearGradient id="wg-tick-grad-light" gradientUnits="objectBoundingBox" x1="0.2361" y1="0.3080" x2="1.1670" y2="1.4464">' +
+  '<stop offset="0" stop-color="#0284c7"/><stop offset="0.509" stop-color="#0284c7"/><stop offset="0.547" stop-color="#10b981"/><stop offset="1" stop-color="#10b981"/>' +
+  "</linearGradient>" +
+  '<linearGradient id="wg-tick-grad-dark" gradientUnits="objectBoundingBox" x1="0.2361" y1="0.3080" x2="1.1670" y2="1.4464">' +
+  '<stop offset="0" stop-color="#fbbf24"/><stop offset="0.509" stop-color="#fbbf24"/><stop offset="0.547" stop-color="#ffffff"/><stop offset="1" stop-color="#ffffff"/>' +
+  "</linearGradient>" +
+  "</defs>";
 
 // v1.0.12 — build the Chrome UA from the Chromium that actually ships with the
 // bundled Electron, so the UA string and Client Hints (Sec-CH-UA) always agree
@@ -71,7 +93,8 @@ function isTrustedPermissionSource(webContents, origins) {
   return false;
 }
 
-const RAIL_WIDTH = 228;
+const RAIL_WIDTH = 228; // expanded glass rail
+const RAIL_WIDTH_COMPACT = 64; // v1.0.13 — collapsed icon-only rail
 const TOPBAR_HEIGHT = 44;
 
 const DEFAULT_CONFIG = {
@@ -84,7 +107,8 @@ const DEFAULT_CONFIG = {
     { id: "acc1", name: "شخصی", partition: "persist:wa_acc1" },
     { id: "acc2", name: "شرکت", partition: "persist:wa_acc2" }
   ],
-  activeAccountId: "acc1"
+  activeAccountId: "acc1",
+  sidebarCollapsed: false // v1.0.13 — 228px ↔ 64px collapsible rail
 };
 
 let mainWindow = null;
@@ -95,6 +119,24 @@ let views = new Map();
 const themeQueues = new Map(); // per-account serialization queue for theme injection
 let unreadByAcc = new Map();
 let config = { ...DEFAULT_CONFIG };
+
+// v1.0.13 — live connection status per account view ("connecting" | "connected" | "offline")
+const connectionByAcc = new Map();
+let connectionProbeTimer = null;
+
+// v1.0.13 — in-app auto-updater state pushed to the shell via state:update
+let updater = null;
+let updateState = {
+  status: "idle", // idle | checking | available | downloading | downloaded | error | portable | portable-available
+  version: "",
+  percent: 0,
+  dismissed: false,
+  portable: false
+};
+
+function getRailWidth() {
+  return config && config.sidebarCollapsed ? RAIL_WIDTH_COMPACT : RAIL_WIDTH;
+}
 
 function getConfigPath() {
   return path.join(app.getPath("userData"), "config.json");
@@ -237,6 +279,25 @@ function injectThemeIntoView(accId) {
               host.appendChild(styleEl);
             }
             if (styleEl.textContent !== css) styleEl.textContent = css;
+          } catch (e) {}
+          try {
+            // v1.0.13 — paint servers for the two-tone read receipts (single-path svg)
+            let defs = document.getElementById("wg-tick-defs");
+            if (!defs) {
+              defs = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+              defs.id = "wg-tick-defs";
+              defs.setAttribute("width", "0");
+              defs.setAttribute("height", "0");
+              defs.setAttribute("aria-hidden", "true");
+              defs.setAttribute("focusable", "false");
+              defs.style.position = "absolute";
+              defs.style.width = "0";
+              defs.style.height = "0";
+              defs.style.overflow = "hidden";
+              defs.style.pointerEvents = "none";
+              defs.innerHTML = ${JSON.stringify(TICK_GRADIENT_DEFS)};
+              (document.body || document.documentElement).appendChild(defs);
+            }
           } catch (e) {}
         })();`,
         true
@@ -412,7 +473,7 @@ function layoutActiveView() {
   activeView.setBounds({
     x: 0,
     y: TOPBAR_HEIGHT,
-    width: Math.max(0, w - RAIL_WIDTH),
+    width: Math.max(0, w - getRailWidth()),
     height: Math.max(0, h - TOPBAR_HEIGHT)
   });
   // v1.0.8 — CRITICAL: manual bounds only. Auto-resize made the view stretch
@@ -449,6 +510,197 @@ function updateTrayAndBadges() {
 function parseUnreadFromTitle(title) {
   const m = String(title || "").match(/\((\d+)\)/);
   return m ? parseInt(m[1], 10) : 0;
+}
+
+// ---------------------------------------------------------------------------
+// v1.0.13 — live connection status (Connected / Connecting… / Offline)
+// ---------------------------------------------------------------------------
+function activeConnectionStatus() {
+  return connectionByAcc.get(config.activeAccountId) || "connecting";
+}
+
+function pushConnectionStatus() {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  try {
+    mainWindow.webContents.send("state:connection", {
+      accId: config.activeAccountId,
+      status: activeConnectionStatus()
+    });
+  } catch (e) {}
+}
+
+function setConnectionStatus(accId, status) {
+  if (!accId) return;
+  if (connectionByAcc.get(accId) === status) return;
+  connectionByAcc.set(accId, status);
+  if (accId === config.activeAccountId) pushConnectionStatus();
+}
+
+// Every 12 s ask the ACTIVE WhatsApp view for navigator.onLine so a dropped
+// Wi-Fi or a dead tunnel turns the dot red without a reload, and recovers
+// back to green when the network returns.
+function startConnectionProbe() {
+  if (connectionProbeTimer) clearInterval(connectionProbeTimer);
+  connectionProbeTimer = setInterval(async () => {
+    const accId = config.activeAccountId;
+    const view = views.get(accId);
+    if (!view || view.webContents.isDestroyed()) return;
+    if (isLocked) return;
+    try {
+      const online = await view.webContents.executeJavaScript(
+        "navigator.onLine !== false",
+        true
+      );
+      const cur = connectionByAcc.get(accId) || "connecting";
+      if (online === false) {
+        setConnectionStatus(accId, "offline");
+      } else if (cur === "offline") {
+        setConnectionStatus(accId, "connected");
+      }
+    } catch (e) {}
+  }, 12000);
+  // Never keep the process alive on its own (headless tests / shutdown)
+  if (connectionProbeTimer && typeof connectionProbeTimer.unref === "function") {
+    connectionProbeTimer.unref();
+  }
+}
+
+// ---------------------------------------------------------------------------
+// v1.0.13 — in-app auto-updater (electron-updater + latest.yml on GitHub Releases)
+// OCR by Mori style UX: silent check, silent download, then a compact glass
+// card inside the shell with «راه‌اندازی مجدد» / «بعداً».
+// ---------------------------------------------------------------------------
+function isPortableBuild() {
+  return Boolean(process.env.PORTABLE_EXECUTABLE_FILE);
+}
+
+function pushUpdateState(patch) {
+  updateState = { ...updateState, ...(patch || {}) };
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    try {
+      mainWindow.webContents.send("state:update", updateState);
+    } catch (e) {}
+  }
+}
+
+function compareVersions(a, b) {
+  const pa = String(a || "")
+    .replace(/^v/i, "")
+    .split(".")
+    .map((n) => parseInt(n, 10) || 0);
+  const pb = String(b || "")
+    .replace(/^v/i, "")
+    .split(".")
+    .map((n) => parseInt(n, 10) || 0);
+  const len = Math.max(pa.length, pb.length);
+  for (let i = 0; i < len; i++) {
+    const x = pa[i] || 0;
+    const y = pb[i] || 0;
+    if (x > y) return 1;
+    if (x < y) return -1;
+  }
+  return 0;
+}
+
+// Portable .exe cannot replace itself — quietly ask GitHub for the latest
+// release tag and only offer a link when a newer version exists.
+function checkPortableRelease() {
+  try {
+    const req = https.get(
+      {
+        hostname: "api.github.com",
+        path: `/repos/${RELEASES_REPO}/releases/latest`,
+        headers: {
+          "User-Agent": `WhatsAppGlass/${app.getVersion()}`,
+          Accept: "application/vnd.github+json"
+        }
+      },
+      (res) => {
+        if (res.statusCode !== 200) {
+          res.resume();
+          return;
+        }
+        let body = "";
+        res.setEncoding("utf8");
+        res.on("data", (chunk) => {
+          body += chunk;
+          if (body.length > 200000) {
+            try {
+              req.destroy();
+            } catch (e) {}
+          }
+        });
+        res.on("end", () => {
+          try {
+            const json = JSON.parse(body);
+            const latest = String(json.tag_name || "").replace(/^v/i, "");
+            if (latest && compareVersions(latest, app.getVersion()) > 0) {
+              pushUpdateState({ status: "portable-available", version: latest });
+            }
+          } catch (e) {}
+        });
+      }
+    );
+    req.on("error", () => {});
+    req.setTimeout(8000, () => {
+      try {
+        req.destroy();
+      } catch (e) {}
+    });
+  } catch (e) {}
+}
+
+function initAutoUpdater() {
+  try {
+    if (!app.isPackaged) return; // never touch the network in dev
+    const portable = isPortableBuild();
+    pushUpdateState({ portable });
+    if (portable) {
+      // Show the release-page notice only when there really is a newer build.
+      setTimeout(checkPortableRelease, 3500);
+      return;
+    }
+    const { autoUpdater } = require("electron-updater");
+    updater = autoUpdater;
+    updater.autoDownload = true;
+    updater.autoInstallOnAppQuit = true;
+    // Errors are handled quietly: offline / rate-limit / 404 must never crash
+    // the app or annoy the user on startup.
+    updater.on("checking-for-update", () => pushUpdateState({ status: "checking", error: "" }));
+    updater.on("update-available", (info) =>
+      pushUpdateState({
+        status: "available",
+        version: (info && info.version) || "",
+        percent: 0,
+        dismissed: false
+      })
+    );
+    updater.on("update-not-available", () => pushUpdateState({ status: "idle" }));
+    updater.on("download-progress", (p) =>
+      pushUpdateState({
+        status: "downloading",
+        percent: Math.max(0, Math.min(100, Math.round((p && p.percent) || 0)))
+      })
+    );
+    updater.on("update-downloaded", (info) =>
+      pushUpdateState({
+        status: "downloaded",
+        version: (info && info.version) || updateState.version || "",
+        percent: 100,
+        dismissed: false
+      })
+    );
+    updater.on("error", () => pushUpdateState({ status: "error", error: "update-check-failed" }));
+    // Silent check a few seconds after the window is ready.
+    setTimeout(() => {
+      try {
+        const p = updater.checkForUpdates();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      } catch (e) {}
+    }, 4500);
+  } catch (e) {
+    // electron-updater missing or failed to load — stay silent, app still works
+  }
 }
 
 function createAccountView(acc) {
@@ -499,10 +751,40 @@ function createAccountView(acc) {
     injectThemeIntoView(acc.id);
   });
 
+  // v1.0.13 — connection status: loading → Connecting…, finished → Connected,
+  // main-frame failure / crashed renderer → Offline.
+  connectionByAcc.set(acc.id, "connecting");
+  view.webContents.on("did-start-loading", () => {
+    setConnectionStatus(acc.id, "connecting");
+  });
+  view.webContents.on("did-stop-loading", () => {
+    // A stop without a fail is a finished load; real failures arrive as
+    // did-fail-load (handled below) and dominate via the later event order.
+    if (connectionByAcc.get(acc.id) === "connecting") {
+      setConnectionStatus(acc.id, "connected");
+    }
+  });
+  view.webContents.on("did-fail-load", (_ev, errorCode, _errorDesc, _url, isMainFrame) => {
+    if (errorCode === -3) return; // ERR_ABORTED — redirects / in-page navigation
+    if (isMainFrame === false) return; // ignore sub-frame / image failures
+    setConnectionStatus(acc.id, "offline");
+  });
+  view.webContents.on("render-process-gone", () => {
+    setConnectionStatus(acc.id, "offline");
+  });
+
   view.webContents.on("did-finish-load", () => {
+    setConnectionStatus(acc.id, "connected");
     injectThemeIntoView(acc.id);
     setTimeout(() => injectThemeIntoView(acc.id), 1500);
     setTimeout(() => injectThemeIntoView(acc.id), 4000);
+  });
+
+  // v1.0.13 — WhatsApp Web is an SPA: opening / switching a chat fires an
+  // in-page navigation, not a full load. Re-inject the theme there so a chat
+  // never renders unstyled (bright native bubble / wrong ticks).
+  view.webContents.on("did-navigate-in-page", () => {
+    injectThemeIntoView(acc.id);
   });
 
   view.webContents.on("page-title-updated", (_ev, title) => {
@@ -522,6 +804,7 @@ function createAccountView(acc) {
 
   views.set(acc.id, view);
   unreadByAcc.set(acc.id, 0);
+  if (!connectionByAcc.has(acc.id)) connectionByAcc.set(acc.id, "connecting");
   // While locked the view is deliberately NEVER attached or shown: keep it
   // offscreen until the user unlocks.
   if (isLocked) {
@@ -616,13 +899,21 @@ function createWindow() {
       config.accounts.forEach((acc) => createAccountView(acc));
       mainWindow.webContents.send("state:config", config);
       mainWindow.webContents.send("state:lock", true);
+      mainWindow.webContents.send("state:update", updateState);
+      pushConnectionStatus();
       detachAllViews();
+      startConnectionProbe();
+      initAutoUpdater();
       return;
     }
     config.accounts.forEach((acc) => createAccountView(acc));
     mainWindow.webContents.send("state:config", config);
     mainWindow.webContents.send("state:lock", isLocked);
+    mainWindow.webContents.send("state:update", updateState);
+    pushConnectionStatus();
     layoutActiveView();
+    startConnectionProbe();
+    initAutoUpdater();
   });
 
   // v1.0.8 — every window geometry event re-applies the manual BrowserView bounds
@@ -651,7 +942,9 @@ function createWindow() {
 ipcMain.handle("app:getState", () => ({
   config,
   isLocked,
-  unread: Object.fromEntries(unreadByAcc)
+  unread: Object.fromEntries(unreadByAcc),
+  connection: { accId: config.activeAccountId, status: activeConnectionStatus() },
+  update: updateState
 }));
 
 ipcMain.on("win:minimize", () => mainWindow && mainWindow.minimize());
@@ -680,9 +973,54 @@ ipcMain.handle("account:switch", (_ev, accId) => {
   if (views.has(accId)) {
     config.activeAccountId = accId;
     saveConfig();
+    // v1.0.13 — re-apply the active theme to the newly shown view right away
+    // (serialized per account by themeQueues) so a tab switch never shows an
+    // unstyled native bubble.
+    injectThemeIntoView(accId);
     scheduleLayout();
+    pushConnectionStatus();
   }
   return config.activeAccountId;
+});
+
+// v1.0.13 — collapsible sidebar: persist + relayout the BrowserView cleanly.
+ipcMain.handle("sidebar:toggle", () => {
+  config.sidebarCollapsed = !config.sidebarCollapsed;
+  saveConfig();
+  scheduleLayout();
+  return Boolean(config.sidebarCollapsed);
+});
+
+ipcMain.handle("connection:get", () => ({
+  accId: config.activeAccountId,
+  status: activeConnectionStatus()
+}));
+
+// v1.0.13 — auto-updater actions from the rail's glass update card
+ipcMain.handle("update:install", () => {
+  if (!updater) return false;
+  try {
+    isQuitting = true;
+    updater.quitAndInstall(false, true);
+    return true;
+  } catch (e) {
+    isQuitting = false;
+    return false;
+  }
+});
+
+ipcMain.handle("update:dismiss", () => {
+  // Hide the card for this session only; the update stays staged and the
+  // version badge keeps its dot. Next launch reminds again.
+  pushUpdateState({ dismissed: true });
+  return true;
+});
+
+ipcMain.handle("update:openRelease", () => {
+  try {
+    shell.openExternal(RELEASE_PAGE_URL);
+  } catch (e) {}
+  return true;
 });
 
 ipcMain.handle("account:add", (_ev, name) => {

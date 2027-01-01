@@ -1,8 +1,8 @@
 {
   "name": "whatsapp-glass-desktop",
   "productName": "WhatsApp Glass",
-  "version": "1.0.12",
-  "description": "CleanMyMac-inspired Windows desktop shell for official WhatsApp Web with Blue Light & Emerald Dark themes, Vazirmatn font, multi-account tabs, tray badge, PIN lock, and HD send helper.",
+  "version": "1.0.13",
+  "description": "CleanMyMac-inspired Windows desktop shell for official WhatsApp Web with Blue Light & Emerald Dark themes, multi-account tabs, tray badge, PIN lock, HD send helper, and built-in auto-updater.",
   "main": "main.js",
   "author": "Mori Jacobi <mori.jacobi@gmail.com>",
   "license": "MIT",
@@ -10,7 +10,9 @@
     "start": "electron .",
     "dist:win": "electron-builder --win nsis portable"
   },
-  "dependencies": {},
+  "dependencies": {
+    "electron-updater": "^6.6.2"
+  },
   "devDependencies": {
     "electron": "^33.3.1",
     "electron-builder": "^25.1.8"
@@ -27,6 +29,13 @@
       "shell/**/*",
       "themes/**/*",
       "assets/**/*"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "m0riii",
+        "repo": "whatsapp-glass-desktop"
+      }
     ],
     "win": {
       "icon": "assets/icon.ico",

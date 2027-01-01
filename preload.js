@@ -17,7 +17,16 @@ contextBridge.exposeInMainWorld("waGlass", {
   setPin: (pin) => ipcRenderer.invoke("pin:set", pin),
   lock: () => ipcRenderer.invoke("pin:lock"),
   unlock: (pin) => ipcRenderer.invoke("pin:unlock", pin),
+  // v1.0.13 — collapsible sidebar (228px ↔ 64px), real connection status,
+  // and OCR-by-Mori-style in-app auto-updater.
+  toggleSidebar: () => ipcRenderer.invoke("sidebar:toggle"),
+  getConnection: () => ipcRenderer.invoke("connection:get"),
+  installUpdate: () => ipcRenderer.invoke("update:install"),
+  dismissUpdate: () => ipcRenderer.invoke("update:dismiss"),
+  openReleasePage: () => ipcRenderer.invoke("update:openRelease"),
   onConfig: (cb) => ipcRenderer.on("state:config", (_e, cfg) => cb(cfg)),
   onUnread: (cb) => ipcRenderer.on("state:unread", (_e, data) => cb(data)),
-  onLock: (cb) => ipcRenderer.on("state:lock", (_e, locked) => cb(locked))
+  onLock: (cb) => ipcRenderer.on("state:lock", (_e, locked) => cb(locked)),
+  onConnection: (cb) => ipcRenderer.on("state:connection", (_e, data) => cb(data)),
+  onUpdate: (cb) => ipcRenderer.on("state:update", (_e, data) => cb(data))
 });

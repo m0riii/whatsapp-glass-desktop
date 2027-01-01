@@ -1354,3 +1354,144 @@ section[data-testid="intro-panel"] {
   background-image: none !important;
   box-shadow: none !important;
 }
+
+
+/* ================================================================
+   v1.0.13 — PINNED OUTGOING BUBBLE SURFACE (every chat, every account)
+   WhatsApp per-chat themes inject scoped --WDS-* / --outgoing-background
+   variables on conversation containers (inline style or their own rules).
+   A :root declaration loses to those scoped values, which made one chat
+   render royal-blue bubbles with white text while another stayed pale.
+   Re-declare the outgoing tokens directly on #main and on every node
+   inside an outgoing message with !important so no per-chat palette can
+   repaint the bubble or its text.
+   ================================================================ */
+#main,
+#main .message-out,
+#main .message-out *,
+#main .message-out *::before,
+#main .message-out *::after,
+#main [data-chat-theme],
+#main [data-chat-theme] *,
+#main [style*="--WDS-systems-bubble-surface-outgoing"],
+#main [style*="--outgoing-background"] {
+  --WDS-systems-bubble-surface-outgoing: #c9e5f6 !important;
+  --WDS-systems-bubble-surface-outgoing-RGB: 201, 229, 246 !important;
+  --WDS-systems-bubble-surface-outgoing-rgb: 201, 229, 246 !important;
+  --WDS-systems-bubble-surface-outgoing-deeper: #bfe0f4 !important;
+  --WDS-systems-bubble-surface-outgoing-deeper-RGB: 191, 224, 244 !important;
+  --WDS-systems-bubble-content-outgoing: #0c2336 !important;
+  --WDS-systems-bubble-content-outgoing-RGB: 12, 35, 54 !important;
+  --WDS-systems-bubble-content-deemphasized: #3b556b !important;
+  --WDS-systems-bubble-meta-outgoing: #3b556b !important;
+  --outgoing-background: #c9e5f6 !important;
+  --outgoing-background-deeper: #bfe0f4 !important;
+  --outgoing-background-rgb: 201, 229, 246 !important;
+  --outgoing-background-RGB: 201, 229, 246 !important;
+  --message-out-background: #c9e5f6 !important;
+  --outgoing-bubble-background: #c9e5f6 !important;
+  --bubble-outgoing-background: #c9e5f6 !important;
+  --bubble-out-background: #c9e5f6 !important;
+  --bubble-out: #c9e5f6 !important;
+  --bubble-text-out: #0c2336 !important;
+  --chat-bubble-out: #c9e5f6 !important;
+  --bubble-meta: #3b556b !important;
+  --message-primary: #0c2336 !important;
+}
+
+/* Bubble surface + crisp navy text pinned inside #main, whatever wrapper a
+   per-chat theme puts around the bubble (text, forwarded, document/PDF). */
+#main .message-out > div > div,
+#main [data-testid="msg-container"].message-out,
+#main .message-out [data-testid="msg-container"] {
+  background: #c9e5f6 !important;
+  background-image: none !important;
+  background-color: #c9e5f6 !important;
+  border: 1px solid rgba(2, 132, 199, 0.16) !important;
+  box-shadow: 0 6px 18px rgba(7, 89, 133, 0.10) !important;
+  border-radius: 16px !important;
+  color: #0c2336 !important;
+  backdrop-filter: blur(18px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+}
+/* Per-chat theme paint layers attached to the bubble wrapper */
+#main .message-out > div::before,
+#main .message-out > div::after,
+#main .message-out > div > div::before,
+#main .message-out > div > div::after {
+  background: transparent !important;
+  background-image: none !important;
+  background-color: transparent !important;
+}
+/* Text, timestamps and meta icons stay crisp on the pale ice-blue bubble */
+#main .message-out span,
+#main .message-out .selectable-text,
+#main .message-out p {
+  color: #0c2336 !important;
+  -webkit-text-fill-color: #0c2336 !important;
+}
+#main .message-out [data-testid="msg-meta"],
+#main .message-out [data-testid="msg-meta"] *,
+#main .message-out [data-icon="msg-time"],
+#main .message-out [data-icon="msg-time"] *,
+#main .message-out [data-icon="recalled"],
+#main .message-out [data-icon="recalled"] *,
+#main .message-out em,
+#main .message-out i {
+  color: #3b556b !important;
+  -webkit-text-fill-color: #3b556b !important;
+}
+
+/* ================================================================
+   v1.0.13 — TWO-TONE READ RECEIPTS (✓✓ read only)
+   Light: tick 1 (left) sky blue #0284c7 · tick 2 (right) emerald #10b981
+   Single sent ✓ and grey delivered ✓✓ stay untouched — every selector
+   below matches only acknowledged (read) receipts.
+   • 2-<path> icons: first path = tick 1, last path = tick 2
+   • 1 combined <path>: <linearGradient id="wg-tick-grad-light"> injected
+     once per page by main.js; the axis runs perpendicular to the tick
+     strokes so the color change sits in the empty gap between the ticks.
+   ================================================================ */
+[data-icon="msg-dblcheck"][aria-label*="read" i],
+[data-testid="msg-dblcheck"][aria-label*="read" i],
+[data-icon="msg-dblcheck-ack"],
+[data-testid="msg-dblcheck-ack"],
+.message-out span[aria-label*="Read" i],
+.message-out span[aria-label*="Seen" i],
+.message-out svg[aria-label*="Read" i],
+.message-out svg[aria-label*="Seen" i] {
+  color: #0284c7 !important;
+  -webkit-text-fill-color: #0284c7 !important;
+}
+[data-icon="msg-dblcheck"][aria-label*="read" i] svg path:not(:only-of-type):first-of-type,
+[data-testid="msg-dblcheck"][aria-label*="read" i] svg path:not(:only-of-type):first-of-type,
+[data-icon="msg-dblcheck-ack"] svg path:not(:only-of-type):first-of-type,
+[data-testid="msg-dblcheck-ack"] svg path:not(:only-of-type):first-of-type,
+.message-out span[aria-label*="Read" i] svg path:not(:only-of-type):first-of-type,
+.message-out span[aria-label*="Seen" i] svg path:not(:only-of-type):first-of-type,
+.message-out svg[aria-label*="Read" i] path:not(:only-of-type):first-of-type,
+.message-out svg[aria-label*="Seen" i] path:not(:only-of-type):first-of-type {
+  fill: #0284c7 !important;
+  color: #0284c7 !important;
+}
+[data-icon="msg-dblcheck"][aria-label*="read" i] svg path:not(:only-of-type):last-of-type,
+[data-testid="msg-dblcheck"][aria-label*="read" i] svg path:not(:only-of-type):last-of-type,
+[data-icon="msg-dblcheck-ack"] svg path:not(:only-of-type):last-of-type,
+[data-testid="msg-dblcheck-ack"] svg path:not(:only-of-type):last-of-type,
+.message-out span[aria-label*="Read" i] svg path:not(:only-of-type):last-of-type,
+.message-out span[aria-label*="Seen" i] svg path:not(:only-of-type):last-of-type,
+.message-out svg[aria-label*="Read" i] path:not(:only-of-type):last-of-type,
+.message-out svg[aria-label*="Seen" i] path:not(:only-of-type):last-of-type {
+  fill: #10b981 !important;
+  color: #10b981 !important;
+}
+[data-icon="msg-dblcheck"][aria-label*="read" i] svg path:only-of-type,
+[data-testid="msg-dblcheck"][aria-label*="read" i] svg path:only-of-type,
+[data-icon="msg-dblcheck-ack"] svg path:only-of-type,
+[data-testid="msg-dblcheck-ack"] svg path:only-of-type,
+.message-out span[aria-label*="Read" i] svg path:only-of-type,
+.message-out span[aria-label*="Seen" i] svg path:only-of-type,
+.message-out svg[aria-label*="Read" i] path:only-of-type,
+.message-out svg[aria-label*="Seen" i] path:only-of-type {
+  fill: url(#wg-tick-grad-light) #0284c7 !important;
+}
