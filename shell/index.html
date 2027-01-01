@@ -19,10 +19,10 @@
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      /* v1.0.10 — icy sky-blue liquid glass (zero lavender undertone) */
+      /* v1.0.13 — icy sky-blue liquid glass (zero lavender undertone) */
       --bg: linear-gradient(135deg, #d6ecf8 0%, #eef8fd 50%, #d9eef9 100%);
       --rail: linear-gradient(180deg, rgba(240, 249, 254, 0.96) 0%, rgba(222, 240, 250, 0.94) 100%);
-      --top: rgba(232, 244, 251, 0.94);
+      --top: linear-gradient(180deg, rgba(246, 251, 254, 0.95) 0%, rgba(230, 244, 251, 0.93) 100%);
       --line: rgba(2, 132, 199, 0.14);
       --text: #0c2336;
       --muted: #3b556b;
@@ -55,13 +55,20 @@
       --clear-bg: linear-gradient(180deg, #f8fcff 0%, #dcedf9 100%);
       --clear-text: #0284c7;
       --badge-red: #ef4444;
+      --badge-ring: #f0f9fe;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+      --conn-bg: rgba(255, 255, 255, 0.58);
+      --conn-border: rgba(255, 255, 255, 0.92);
+      --conn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 2px 6px rgba(96, 150, 196, 0.14);
     }
 
     html[data-theme="dark"] {
-      /* v1.0.10 — obsidian emerald liquid glass */
+      /* v1.0.13 — obsidian emerald liquid glass */
       --bg: linear-gradient(135deg, #020806 0%, #051812 50%, #020a07 100%);
       --rail: linear-gradient(180deg, rgba(5, 20, 15, 0.96) 0%, rgba(3, 13, 10, 0.96) 100%);
-      --top: rgba(5, 19, 15, 0.95);
+      --top: linear-gradient(180deg, rgba(8, 26, 20, 0.95) 0%, rgba(4, 16, 12, 0.95) 100%);
       --line: rgba(52, 211, 153, 0.16);
       --text: #ecfdf5;
       --muted: #93b5a7;
@@ -92,6 +99,13 @@
       --clear-bg: linear-gradient(180deg, rgba(40, 82, 66, 0.92) 0%, rgba(15, 45, 35, 0.92) 100%);
       --clear-text: #a7f3d0;
       --badge-red: #ef4444;
+      --badge-ring: #07160f;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --bad: #f87171;
+      --conn-bg: rgba(0, 0, 0, 0.26);
+      --conn-border: rgba(255, 255, 255, 0.10);
+      --conn-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 6px rgba(0, 0, 0, 0.30);
     }
 
     body {
@@ -104,7 +118,7 @@
     }
 
     /* ================= Slim Top Bar (44px, draggable) =================
-       Only macOS traffic-light dots (left, LTR) + centered window title. */
+       v1.0.13 — specular liquid-glass strip + hairline bottom shadow. */
     .topbar {
       height: 44px;
       background: var(--top);
@@ -115,6 +129,28 @@
       position: relative;
       direction: ltr;
       -webkit-app-region: drag;
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.75),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.25),
+        0 8px 18px -14px rgba(2, 132, 199, 0.45);
+    }
+    .topbar::before {
+      /* delicate specular sheen across the top edge */
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 46%);
+      pointer-events: none;
+    }
+    html[data-theme="dark"] .topbar {
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.07),
+        0 8px 18px -14px rgba(0, 0, 0, 0.70);
+    }
+    html[data-theme="dark"] .topbar::before {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0) 46%);
     }
     .no-drag { -webkit-app-region: no-drag; }
     .top-title {
@@ -129,10 +165,49 @@
       overflow: hidden;
       text-overflow: ellipsis;
       pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      direction: rtl;
+      z-index: 1;
+    }
+    html[lang="en"] .top-title { direction: ltr; }
+    .top-title-txt { overflow: hidden; text-overflow: ellipsis; }
+
+    /* v1.0.13 — live connection dot beside the window title */
+    .top-dot {
+      flex: 0 0 auto;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      background: var(--warn);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.18), 0 0 8px rgba(245, 158, 11, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+    .top-dot.conn-ok,
+    .conn-dot.conn-ok {
+      background: radial-gradient(circle at 35% 30%, #6ee7b7 0%, var(--ok) 62%);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.18), 0 0 9px rgba(16, 185, 129, 0.75), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+    }
+    .top-dot.conn-warn,
+    .conn-dot.conn-warn {
+      background: radial-gradient(circle at 35% 30%, #fde68a 0%, var(--warn) 62%);
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.18), 0 0 9px rgba(245, 158, 11, 0.70), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+      animation: connPulse 1.5s ease-in-out infinite;
+    }
+    .top-dot.conn-bad,
+    .conn-dot.conn-bad {
+      background: radial-gradient(circle at 35% 30%, #fca5a5 0%, var(--bad) 62%);
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.18), 0 0 9px rgba(239, 68, 68, 0.70), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+    }
+    @keyframes connPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.86); }
     }
 
-    /* macOS traffic lights: ALWAYS LTR (red → yellow → green),
-       crisp solid dots at rest, dark glyphs fade in on group hover. */
+    /* v1.0.13 — glossy liquid-glass macOS traffic lights (always LTR) */
     .traffic {
       display: flex;
       flex-direction: row;
@@ -153,7 +228,25 @@
       align-items: center;
       justify-content: center;
       line-height: 0;
-      transition: transform 0.14s ease, filter 0.14s ease;
+      position: relative;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease, box-shadow 0.2s ease;
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.78),
+        inset 0 -1.4px 2px rgba(0, 0, 0, 0.16),
+        0 1px 2px rgba(0, 0, 0, 0.20),
+        0 0 0 0.6px rgba(0, 0, 0, 0.10);
+    }
+    .t-dot::before {
+      /* tiny specular highlight */
+      content: "";
+      position: absolute;
+      left: 22%;
+      top: 14%;
+      width: 38%;
+      height: 30%;
+      border-radius: 50%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0));
+      pointer-events: none;
     }
     .t-dot svg {
       width: 8px;
@@ -170,13 +263,34 @@
     }
     .traffic:hover .t-dot svg,
     .t-dot:focus-visible svg { opacity: 1; }
-    .t-dot:hover { transform: scale(1.12); }
-    .t-dot:active { transform: scale(0.95); }
-    .t-dot.close { background: #ff5f57; }
-    .t-dot.min { background: #febc2e; }
-    .t-dot.max { background: #28c840; }
+    .t-dot:hover { transform: scale(1.14); filter: brightness(1.05); }
+    .t-dot:active { transform: scale(0.93); }
+    .t-dot.close {
+      background: radial-gradient(circle at 34% 28%, #ffb3ad 0%, #ff6259 48%, #e0443e 100%);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.78),
+        inset 0 -1.4px 2px rgba(140, 20, 20, 0.30),
+        0 1px 2px rgba(0, 0, 0, 0.20),
+        0 0 0 0.6px rgba(160, 30, 25, 0.22);
+    }
+    .t-dot.min {
+      background: radial-gradient(circle at 34% 28%, #ffe9a8 0%, #fec12e 48%, #e5a411 100%);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.80),
+        inset 0 -1.4px 2px rgba(150, 100, 5, 0.26),
+        0 1px 2px rgba(0, 0, 0, 0.20),
+        0 0 0 0.6px rgba(160, 115, 15, 0.22);
+    }
+    .t-dot.max {
+      background: radial-gradient(circle at 34% 28%, #b9f5b6 0%, #2ecc46 48%, #1ba52f 100%);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.78),
+        inset 0 -1.4px 2px rgba(10, 100, 25, 0.28),
+        0 1px 2px rgba(0, 0, 0, 0.20),
+        0 0 0 0.6px rgba(20, 120, 35, 0.22);
+    }
 
-    /* ================= Right Glass Sidebar (228px, full height) ================= */
+    /* ================= Right Glass Sidebar (228px ↔ 64px, full height) ================= */
     .rail {
       position: fixed;
       top: 44px;
@@ -197,13 +311,22 @@
     }
     .rail::-webkit-scrollbar { display: none; }
 
-    /* Header: circular transparent orb + WhatsApp Glass + v1.0.10 pill */
+    /* Header: orb + WhatsApp Glass / v1.0.13 pill + collapse toggle */
     .rail-head {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       padding: 2px 2px 0;
       min-width: 0;
+      flex: 0 0 auto;
+    }
+    .brand-wrap {
+      position: relative;
+      flex: 0 0 auto;
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
     }
     .brand-orb {
       width: 32px;
@@ -221,33 +344,105 @@
       0%, 100% { transform: scale(1); filter: brightness(1); }
       50% { transform: scale(1.05); filter: brightness(1.10); }
     }
+    .brand-meta {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      line-height: 1;
+    }
+    html[dir="rtl"] .brand-meta { align-items: flex-start; }
     .brand-name {
       font-size: 0.80rem;
       font-weight: 800;
       letter-spacing: -0.01em;
       white-space: nowrap;
       color: var(--text);
-      flex: 1 1 auto;
-      min-width: 0;
+      max-width: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .ver-pill {
+      position: relative;
       flex: 0 0 auto;
       font-size: 0.56rem;
       font-weight: 700;
       line-height: 1;
-      padding: 4px 6px;
+      padding: 3px 6px;
       border-radius: 999px;
       color: var(--muted);
       background: var(--ctl-bg);
       border: 1px solid var(--ctl-border);
       box-shadow: var(--ctl-shadow);
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      direction: ltr;
     }
+    .ver-dot {
+      display: none;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 6px rgba(16, 185, 129, 0.8);
+      animation: connPulse 1.6s ease-in-out infinite;
+    }
+    body.wg-has-update .ver-dot { display: inline-block; }
+    .orb-dot {
+      display: none;
+      position: absolute;
+      top: -1px;
+      right: -1px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 0 2px var(--badge-ring), 0 0 7px rgba(16, 185, 129, 0.85);
+      animation: connPulse 1.6s ease-in-out infinite;
+    }
+    body.wg-collapsed.wg-has-update .orb-dot { display: block; }
 
-    /* Segmented pill switch (Personal | Work) */
+    /* v1.0.13 — circular sidebar collapse toggle */
+    .collapse-btn {
+      flex: 0 0 auto;
+      width: 27px;
+      height: 27px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid var(--ctl-border);
+      background: var(--ctl-bg);
+      box-shadow: var(--ctl-shadow);
+      color: var(--ctl-ico);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.24s ease, color 0.2s ease, filter 0.2s ease;
+    }
+    .collapse-btn svg {
+      width: 15px;
+      height: 15px;
+      display: block;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .collapse-btn:hover {
+      transform: translateY(-1px) scale(1.08);
+      color: var(--accent);
+      box-shadow: var(--ctl-shadow-hover);
+    }
+    .collapse-btn:active { transform: scale(0.9); }
+
+    /* Segmented pill switch (Personal | Work) with spring-sliding Liquid Glass pill */
     .seg {
+      position: relative;
       display: flex;
       align-items: stretch;
       gap: 2px;
@@ -257,9 +452,43 @@
       border: 1px solid var(--seg-border);
       box-shadow: var(--seg-shadow);
       flex: 0 0 auto;
+      isolation: isolate;
+    }
+    .seg-pill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 30px;
+      border-radius: 999px;
+      z-index: 0;
+      opacity: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(120% 120% at 50% -18%, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.12) 42%, rgba(255, 255, 255, 0) 62%),
+        var(--accent-grad);
+      box-shadow: var(--accent-glow);
+      transition:
+        transform 0.52s cubic-bezier(0.34, 1.46, 0.5, 1),
+        width 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.2s ease;
+      will-change: transform, width, height;
+    }
+    .seg-pill::after {
+      content: "";
+      position: absolute;
+      left: 10%;
+      right: 10%;
+      top: 2px;
+      height: 40%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.50), rgba(255, 255, 255, 0));
+      pointer-events: none;
     }
     .seg-btn {
       position: relative;
+      z-index: 1;
       flex: 1 1 0;
       min-width: 0;
       height: 30px;
@@ -277,19 +506,16 @@
       gap: 4px;
       white-space: nowrap;
       cursor: pointer;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease, box-shadow 0.22s ease, color 0.2s ease;
+      transition: transform 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.24s ease, text-shadow 0.24s ease;
     }
     .seg-btn:hover { color: var(--text); }
-    .seg-btn:active { transform: scale(0.96); }
+    .seg-btn:active { transform: scale(0.95); }
     .seg-btn.active {
-      background: var(--accent-grad);
       color: #ffffff;
-      box-shadow: var(--accent-glow);
+      text-shadow: 0 1px 1px rgba(3, 60, 100, 0.28);
     }
-    .seg-btn .seg-name {
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .seg-btn .seg-name { overflow: hidden; text-overflow: ellipsis; }
+    .seg-initial { display: none; font-size: 0.86rem; font-weight: 800; line-height: 1; }
     .seg-badge {
       flex: 0 0 auto;
       min-width: 15px;
@@ -304,12 +530,44 @@
       display: inline-grid;
       place-items: center;
       box-shadow: 0 1px 3px rgba(239, 68, 68, 0.45);
+      transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .seg-btn.active .seg-badge {
       box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.75), 0 1px 3px rgba(239, 68, 68, 0.45);
     }
 
-    /* 2×2 grid of real controls */
+    /* v1.0.13 — connection status pill under the account switcher */
+    .conn-pill {
+      flex: 0 0 auto;
+      margin: 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 22px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--conn-bg);
+      border: 1px solid var(--conn-border);
+      box-shadow: var(--conn-shadow);
+      color: var(--muted);
+      font-size: 0.60rem;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+    .conn-dot {
+      flex: 0 0 auto;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--warn);
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+    .conn-txt { overflow: hidden; text-overflow: ellipsis; }
+
+    /* 2×2 grid of real controls — spring hover / press */
     .grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -331,13 +589,21 @@
       justify-content: center;
       gap: 5px;
       cursor: pointer;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, filter 0.24s ease;
+      transition:
+        transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.28s ease,
+        filter 0.24s ease;
+      will-change: transform;
     }
     .ctrl-card:hover {
-      transform: translateY(-1px);
+      transform: translateY(-2px) scale(1.035);
       box-shadow: var(--ctl-shadow-hover);
+      filter: brightness(1.02);
     }
-    .ctrl-card:active { transform: scale(0.96); }
+    .ctrl-card:active {
+      transform: translateY(0) scale(0.93);
+      transition-duration: 0.12s;
+    }
     .ctrl-ico {
       height: 28px;
       display: grid;
@@ -396,7 +662,9 @@
       height: 46px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.66);
-      background: var(--accent-grad);
+      background:
+        radial-gradient(120% 120% at 50% -22%, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.08) 44%, rgba(255, 255, 255, 0) 62%),
+        var(--accent-grad);
       color: #ffffff;
       font: inherit;
       font-size: 0.86rem;
@@ -407,7 +675,13 @@
       gap: 7px;
       cursor: pointer;
       box-shadow: var(--accent-glow);
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, background 0.24s ease, color 0.24s ease;
+      transition:
+        transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.28s ease,
+        filter 0.24s ease,
+        background 0.24s ease,
+        color 0.24s ease;
+      will-change: transform;
     }
     .hd-send::before {
       content: "";
@@ -419,8 +693,8 @@
       animation: glassSheen 5.2s ease-in-out infinite;
       pointer-events: none;
     }
-    .hd-send:hover { transform: translateY(-1px); filter: brightness(1.05); }
-    .hd-send:active { transform: scale(0.97); }
+    .hd-send:hover { transform: translateY(-2px) scale(1.02); filter: brightness(1.05); }
+    .hd-send:active { transform: translateY(0) scale(0.94); transition-duration: 0.12s; }
     .hd-send.off {
       background: var(--ctl-bg);
       color: var(--text);
@@ -449,6 +723,7 @@
       border: 1px solid var(--ctl-border);
       background: var(--ctl-bg);
       box-shadow: var(--ctl-shadow);
+      transition: box-shadow 0.28s ease;
     }
     .cache-title {
       font-size: 0.66rem;
@@ -507,14 +782,109 @@
       font-size: 0.64rem;
       font-weight: 800;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.9),
         0 2px 5px rgba(96, 150, 196, 0.22);
-      transition: transform 0.2s ease, filter 0.2s ease, opacity 0.2s ease;
+      transition:
+        transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1),
+        filter 0.2s ease,
+        opacity 0.2s ease,
+        box-shadow 0.24s ease;
     }
-    .cache-clear:hover { filter: brightness(1.05); transform: translateY(-1px); }
-    .cache-clear:active { transform: scale(0.95); }
+    .cache-clear:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px) scale(1.04);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 4px 10px rgba(96, 150, 196, 0.28);
+    }
+    .cache-clear:active { transform: scale(0.93); transition-duration: 0.12s; }
     .cache-clear:disabled { opacity: 0.55; cursor: default; transform: none; }
+    .clear-ico { display: none; width: 18px; height: 18px; }
+
+    /* v1.0.13 — compact glass update card (OCR by Mori style, inside the rail) */
+    .update-card {
+      flex: 0 0 auto;
+      padding: 10px;
+      border-radius: 16px;
+      border: 1px solid var(--ctl-border);
+      background: var(--ctl-bg);
+      box-shadow: var(--ctl-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      animation: updIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .update-card[hidden] { display: none; }
+    @keyframes updIn {
+      0% { opacity: 0; transform: translateY(8px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .upd-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .upd-ico {
+      flex: 0 0 auto;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--accent-grad);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.32);
+    }
+    .upd-ico svg { width: 11px; height: 11px; display: block; }
+    .upd-title {
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.35;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .upd-sub { font-size: 0.58rem; font-weight: 500; color: var(--muted); line-height: 1.55; }
+    .upd-bar {
+      height: 5px;
+      border-radius: 999px;
+      background: var(--ring-track);
+      overflow: hidden;
+    }
+    .upd-bar i {
+      display: block;
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent-grad);
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .upd-actions { display: flex; gap: 6px; }
+    .upd-btn {
+      flex: 1 1 0;
+      height: 28px;
+      padding: 0 6px;
+      border-radius: 999px;
+      border: 0;
+      font: inherit;
+      font-size: 0.63rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition:
+        transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1),
+        filter 0.2s ease,
+        box-shadow 0.24s ease;
+    }
+    .upd-btn.primary { background: var(--accent-grad); color: #ffffff; box-shadow: var(--accent-glow); }
+    .upd-btn.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+    .upd-btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
+    .upd-btn:active { transform: scale(0.93); transition-duration: 0.12s; }
+    .upd-btn svg { display: none; width: 13px; height: 13px; }
+    .upd-btn-txt { display: inline; }
 
     .rail-spacer { flex: 1 1 auto; min-height: 2px; }
 
@@ -530,6 +900,142 @@
       opacity: 0.9;
       white-space: nowrap;
     }
+
+    /* ================= v1.0.13 — Collapsed sidebar (64px, icon-only) ================= */
+    body.wg-collapsed .rail {
+      width: 64px;
+      padding: 10px 8px 10px;
+      gap: 8px;
+      align-items: center;
+    }
+    body.wg-collapsed .rail-head {
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 0 0;
+      width: 100%;
+    }
+    body.wg-collapsed .brand-meta { display: none; }
+    body.wg-collapsed .collapse-btn { width: 24px; height: 24px; }
+    body.wg-collapsed .collapse-btn svg { width: 13px; height: 13px; transform: rotate(180deg); }
+
+    body.wg-collapsed .seg {
+      flex-direction: column;
+      align-items: center;
+      width: 44px;
+      padding: 4px;
+      gap: 4px;
+    }
+    body.wg-collapsed .seg-btn {
+      flex: 0 0 auto;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 50%;
+    }
+    body.wg-collapsed .seg-name { display: none; }
+    body.wg-collapsed .seg-initial { display: inline; }
+    body.wg-collapsed .seg-badge {
+      position: absolute;
+      top: -3px;
+      right: -4px;
+      min-width: 14px;
+      height: 14px;
+      padding: 0 3px;
+      font-size: 0.5rem;
+      box-shadow: 0 0 0 2px var(--badge-ring), 0 1px 3px rgba(239, 68, 68, 0.4);
+    }
+    body.wg-collapsed .seg-btn.active .seg-badge {
+      box-shadow: 0 0 0 2px var(--badge-ring), 0 1px 3px rgba(239, 68, 68, 0.4);
+    }
+
+    body.wg-collapsed .conn-pill {
+      height: 16px;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      margin: 0;
+    }
+    body.wg-collapsed .conn-txt { display: none; }
+    body.wg-collapsed .conn-dot { width: 8px; height: 8px; }
+
+    body.wg-collapsed .grid {
+      grid-template-columns: 1fr;
+      gap: 6px;
+      justify-items: center;
+      width: 100%;
+    }
+    body.wg-collapsed .ctrl-card {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 14px;
+    }
+    body.wg-collapsed .ctrl-ico { height: auto; }
+    body.wg-collapsed .ctrl-ico svg { width: 21px; height: 21px; }
+    body.wg-collapsed .ctrl-lbl { display: none; }
+    body.wg-collapsed .lang-ico .faen { display: none; }
+
+    body.wg-collapsed .hd-send {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      gap: 0;
+      border-radius: 50%;
+    }
+    body.wg-collapsed .hd-txt { display: none; }
+    body.wg-collapsed .hd-badge { font-size: 0.52rem; padding: 1.5px 2.5px; }
+
+    body.wg-collapsed .cache-card {
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      display: flex;
+      justify-content: center;
+    }
+    body.wg-collapsed .cache-title,
+    body.wg-collapsed .cache-size,
+    body.wg-collapsed .cache-ring { display: none; }
+    body.wg-collapsed .cache-row { justify-content: center; gap: 0; }
+    body.wg-collapsed .cache-clear {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 50%;
+    }
+    body.wg-collapsed .clear-txt { display: none; }
+    body.wg-collapsed .clear-ico { display: block; }
+
+    body.wg-collapsed .update-card {
+      width: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+      align-items: center;
+    }
+    body.wg-collapsed .update-card.is-downloading { display: none; }
+    body.wg-collapsed .update-card .upd-head,
+    body.wg-collapsed .update-card .upd-sub,
+    body.wg-collapsed .update-card .upd-btn.ghost,
+    body.wg-collapsed .update-card .upd-btn-txt { display: none; }
+    body.wg-collapsed .update-card .upd-actions { width: auto; }
+    body.wg-collapsed .update-card .upd-btn {
+      flex: 0 0 auto;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 50%;
+      background: var(--accent-grad);
+      color: #ffffff;
+      box-shadow: var(--accent-glow);
+    }
+    body.wg-collapsed .update-card .upd-btn svg { display: block; }
+
+    body.wg-collapsed .rail-foot { display: none; }
 
     /* ================= PIN Lock Screen (only if an existing pinHash is set) ================= */
     .lock-screen {
@@ -635,20 +1141,38 @@
         <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.2 2.7 H9.3 V4.8 M9.3 2.7 L6.5 5.5 M4.8 9.3 H2.7 V7.2 M2.7 9.3 L5.5 6.5"/></svg>
       </button>
     </div>
-    <div class="top-title" id="topTitle">WhatsApp Glass — Personal</div>
+    <div class="top-title" id="topTitle">
+      <span class="top-title-txt" id="topTitleTxt">WhatsApp Glass — Personal</span>
+      <span class="top-dot conn-warn" id="topDot" aria-hidden="true"></span>
+    </div>
   </header>
 
   <aside class="rail" id="rail">
     <div class="rail-head">
-      <img class="brand-orb" src="../assets/icon.png" alt="WhatsApp Glass" />
-      <span class="brand-name">WhatsApp Glass</span>
-      <span class="ver-pill">v1.0.12</span>
+      <div class="brand-wrap">
+        <img class="brand-orb" src="../assets/icon.png" alt="WhatsApp Glass" />
+        <span class="orb-dot" id="orbDot" aria-hidden="true"></span>
+      </div>
+      <div class="brand-meta">
+        <span class="brand-name">WhatsApp Glass</span>
+        <span class="ver-pill" id="verPill">v1.0.13<i class="ver-dot" id="verDot" aria-hidden="true"></i></span>
+      </div>
+      <button class="collapse-btn no-drag" id="collapseBtn" type="button" title="جمع کردن نوار" aria-label="جمع کردن نوار" aria-expanded="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="4.5"/><path d="M9.4 4.8v14.4"/></svg>
+      </button>
     </div>
 
-    <div class="seg" id="accountSeg" role="tablist"></div>
+    <div class="seg" id="accountSeg" role="tablist">
+      <span class="seg-pill" id="segPill" aria-hidden="true"></span>
+    </div>
+
+    <div class="conn-pill" id="connPill" role="status" aria-live="polite" title="">
+      <span class="conn-dot" id="connDot"></span>
+      <span class="conn-txt" id="connTxt">متصل</span>
+    </div>
 
     <div class="grid">
-      <button class="ctrl-card" id="themeBtn" type="button" title="Theme">
+      <button class="ctrl-card" id="themeBtn" type="button" data-i18n-title="theme" title="Theme" aria-label="Theme">
         <span class="ctrl-ico" aria-hidden="true">
           <svg viewBox="0 0 32 32" aria-hidden="true">
             <path d="M16 9.2a6.8 6.8 0 0 0 0 13.6Z" fill="currentColor" stroke="none"/>
@@ -663,7 +1187,7 @@
         <span class="ctrl-lbl" data-i18n="theme">Theme</span>
       </button>
 
-      <button class="ctrl-card" id="langBtn" type="button" title="Language">
+      <button class="ctrl-card" id="langBtn" type="button" data-i18n-title="language" title="Language" aria-label="Language">
         <span class="ctrl-ico lang-ico" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="8.5"/>
@@ -675,7 +1199,7 @@
         <span class="ctrl-lbl" data-i18n="language">Language</span>
       </button>
 
-      <button class="ctrl-card" id="reloadBtn" type="button" title="Reload">
+      <button class="ctrl-card" id="reloadBtn" type="button" data-i18n-title="reload" title="Reload" aria-label="Reload">
         <span class="ctrl-ico" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M19.8 12a7.8 7.8 0 1 1-2.3-5.5L19.8 8.6"/>
@@ -685,18 +1209,18 @@
         <span class="ctrl-lbl" data-i18n="reload">Reload</span>
       </button>
 
-      <button class="ctrl-card" id="soundBtn" type="button" title="Sound">
+      <button class="ctrl-card" id="soundBtn" type="button" data-i18n-title="sound" title="Sound" aria-label="Sound">
         <span class="ctrl-ico" id="soundIco" aria-hidden="true"></span>
         <span class="ctrl-lbl" id="soundLbl" data-i18n="sound">Sound</span>
       </button>
     </div>
 
-    <button class="hd-send on" id="hdBtn" type="button">
+    <button class="hd-send on" id="hdBtn" type="button" data-i18n-title="hd" title="ارسال HD" aria-label="ارسال HD">
       <span class="hd-badge">HD</span>
       <span class="hd-txt" data-i18n="hd">HD Send</span>
     </button>
 
-    <div class="cache-card">
+    <div class="cache-card" id="cacheCard">
       <div class="cache-title" data-i18n="cacheTitle">Electron Cache</div>
       <div class="cache-row">
         <svg class="cache-ring" viewBox="0 0 36 36" aria-hidden="true">
@@ -704,9 +1228,16 @@
           <circle class="ring-val" id="cacheRing" cx="18" cy="18" r="15" transform="rotate(-90 18 18)"/>
         </svg>
         <span class="cache-size" id="cacheSize">…</span>
-        <button class="cache-clear" id="clearBtn" type="button" data-i18n="clear">Clear</button>
+        <button class="cache-clear" id="clearBtn" type="button" data-i18n-title="clearTitle" title="پاک‌سازی کش" aria-label="پاک‌سازی کش">
+          <svg class="clear-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 7h14M10 7V5.3c0-.7.5-1.3 1.2-1.3h1.6c.7 0 1.2.6 1.2 1.3V7M7.3 7l.7 11.1c.1.9.8 1.6 1.7 1.6h4.6c.9 0 1.6-.7 1.7-1.6L16.7 7M10.3 10.6v5.7M13.7 10.6v5.7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="clear-txt" data-i18n="clear">Clear</span>
+        </button>
       </div>
     </div>
+
+    <div class="update-card" id="updateCard" hidden></div>
 
     <div class="rail-spacer"></div>
 
@@ -737,13 +1268,27 @@
         hd: "ارسال HD",
         cacheTitle: "کش Electron",
         clear: "پاک‌سازی",
+        clearTitle: "پاک‌سازی کش",
         cleared: "کش پاک شد",
         cacheFailed: "خواندن کش ممکن نشد",
         lockTitle: "WhatsApp Glass قفل است",
         lockSub: "رمز عبور برنامه را وارد کنید",
         unlock: "باز کردن",
         wrongPin: "رمز اشتباه است",
-        footer: 'ساخته شده توسط <span dir="ltr">Mori with ❤️</span>'
+        footer: 'ساخته شده توسط <span dir="ltr">Mori with ❤️</span>',
+        collapseRail: "جمع کردن نوار",
+        expandRail: "باز کردن نوار",
+        connConnected: "متصل",
+        connConnecting: "در حال اتصال…",
+        connOffline: "آفلاین",
+        updReadyTitle: "نسخه {v} آماده است",
+        updReadySub: "برای اعمال، برنامه دوباره راه‌اندازی شود",
+        restart: "راه‌اندازی مجدد",
+        later: "بعداً",
+        updDownloading: "دانلود نسخه {v}…",
+        updPortableTitle: "نسخه {v} موجود است",
+        updPortableSub: "نصب‌کننده را از صفحه انتشار بگیرید",
+        openRelease: "صفحه انتشار"
       },
       en: {
         theme: "Theme",
@@ -754,29 +1299,55 @@
         hd: "HD Send",
         cacheTitle: "Electron Cache",
         clear: "Clear",
+        clearTitle: "Clear cache",
         cleared: "Cache cleared",
         cacheFailed: "Could not read cache",
         lockTitle: "WhatsApp Glass is Locked",
         lockSub: "Enter your passcode to continue",
         unlock: "Unlock",
         wrongPin: "Incorrect passcode",
-        footer: '<span dir="ltr">Made by Mori with ❤️</span>'
+        footer: '<span dir="ltr">Made by Mori with ❤️</span>',
+        collapseRail: "Collapse sidebar",
+        expandRail: "Expand sidebar",
+        connConnected: "Connected",
+        connConnecting: "Connecting…",
+        connOffline: "Offline",
+        updReadyTitle: "Version {v} is ready",
+        updReadySub: "Restart the app to apply the update",
+        restart: "Restart",
+        later: "Later",
+        updDownloading: "Downloading version {v}…",
+        updPortableTitle: "Version {v} is available",
+        updPortableSub: "Get the installer from the release page",
+        openRelease: "Release page"
       }
     };
 
     const soundOnSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.4 9.6v4.8h3.3l4.7 3.8V5.8L7.7 9.6H4.4Z" fill="currentColor" stroke="none"/><path d="M15.6 8.6a4.8 4.8 0 0 1 0 6.8M18.3 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     const soundOffSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.4 9.6v4.8h3.3l4.7 3.8V5.8L7.7 9.6H4.4Z" fill="currentColor" stroke="none"/><path d="M15.4 9.4l5.2 5.2M20.6 9.4l-5.2 5.2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
+    const updIconRestart = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3L19.5 8.8M19.5 4.2v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const updIconLink = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 5H19v5.5M19 5l-8 8M10 6.5H6.8A1.8 1.8 0 0 0 5 8.3v8.9A1.8 1.8 0 0 0 6.8 19h8.9a1.8 1.8 0 0 0 1.8-1.8V14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const updIconDown = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.5v11M7.5 11.5 12 16l4.5-4.5M5.5 19.5h13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const updIconSpark = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2 6.1 6.1 2-6.1 2-2 6.1-2-6.1-6.1-2 6.1-2z" fill="currentColor"/></svg>';
+
     const CACHE_RING_C = 94.25; // 2 * PI * 15
 
     let lang = localStorage.getItem("wg_lang") || "fa";
     let state = {
-      config: { theme: "light", hdMode: true, audioMuted: false, accounts: [], activeAccountId: "acc1", pinHash: "" },
+      config: { theme: "light", hdMode: true, audioMuted: false, accounts: [], activeAccountId: "acc1", pinHash: "", sidebarCollapsed: false },
       unread: {},
-      isLocked: false
+      isLocked: false,
+      connection: { accId: "acc1", status: "connecting" },
+      update: { status: "idle", version: "", percent: 0, dismissed: false, portable: false }
     };
     let audioMuted = false;
     let toastTimer = null;
+    let pillAnimated = false;
+
+    function fmt(tpl, v) {
+      return String(tpl || "").replace("{v}", v || "");
+    }
 
     function displayAccountName(acc) {
       if (acc.id === "acc1" && (acc.name === "شخصی" || acc.name === "Personal")) {
@@ -788,6 +1359,13 @@
       return acc.name;
     }
 
+    function accountInitial(acc) {
+      if (acc.id === "acc1") return lang === "fa" ? "ش" : "P";
+      if (acc.id === "acc2") return lang === "fa" ? "ک" : "W";
+      const n = String(displayAccountName(acc) || "?").trim();
+      return n ? n.charAt(0) : "?";
+    }
+
     function activeAccount() {
       const list = state.config.accounts || [];
       return list.find((a) => a.id === state.config.activeAccountId) || list[0] || null;
@@ -796,9 +1374,144 @@
     function renderTopTitle() {
       const acc = activeAccount();
       const name = acc ? displayAccountName(acc) : "";
-      const el = document.getElementById("topTitle");
+      const el = document.getElementById("topTitleTxt");
       el.textContent = name ? "WhatsApp Glass — " + name : "WhatsApp Glass";
       el.dir = "auto";
+    }
+
+    /* ---------------- v1.0.13 — spring-sliding account pill ---------------- */
+    function positionSegPill() {
+      const seg = document.getElementById("accountSeg");
+      const pill = document.getElementById("segPill");
+      if (!seg || !pill) return;
+      const active = seg.querySelector(".seg-btn.active");
+      if (!active) { pill.style.opacity = "0"; return; }
+      const s = seg.getBoundingClientRect();
+      const b = active.getBoundingClientRect();
+      if (!b.width || !b.height) return;
+      if (!pillAnimated) pill.style.transition = "none";
+      pill.style.width = b.width + "px";
+      pill.style.height = b.height + "px";
+      pill.style.transform = "translate(" + (b.left - s.left) + "px, " + (b.top - s.top) + "px)";
+      pill.style.opacity = "1";
+      if (!pillAnimated) {
+        pillAnimated = true;
+        requestAnimationFrame(() => { pill.style.transition = ""; });
+      }
+    }
+
+    /* ---------------- v1.0.13 — live connection status ---------------- */
+    function connInfo(status) {
+      const T = i18n[lang];
+      if (status === "connected") return { cls: "conn-ok", txt: T.connConnected };
+      if (status === "offline") return { cls: "conn-bad", txt: T.connOffline };
+      return { cls: "conn-warn", txt: T.connConnecting };
+    }
+
+    function renderConnection() {
+      const st = (state.connection && state.connection.status) || "connecting";
+      const info = connInfo(st);
+      const topDot = document.getElementById("topDot");
+      const connDot = document.getElementById("connDot");
+      const connTxt = document.getElementById("connTxt");
+      const pill = document.getElementById("connPill");
+      topDot.className = "top-dot " + info.cls;
+      topDot.title = info.txt;
+      connDot.className = "conn-dot " + info.cls;
+      connTxt.textContent = info.txt;
+      pill.title = info.txt;
+      pill.setAttribute("aria-label", info.txt);
+    }
+
+    /* ---------------- v1.0.13 — collapsible rail ---------------- */
+    function applyCollapseLabel() {
+      const collapsed = document.body.classList.contains("wg-collapsed");
+      const btn = document.getElementById("collapseBtn");
+      const label = collapsed ? i18n[lang].expandRail : i18n[lang].collapseRail;
+      btn.title = label;
+      btn.setAttribute("aria-label", label);
+      btn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    }
+
+    function applyCollapsed(collapsed) {
+      document.body.classList.toggle("wg-collapsed", Boolean(collapsed));
+      applyCollapseLabel();
+      requestAnimationFrame(positionSegPill);
+      setTimeout(positionSegPill, 80);
+    }
+
+    /* ---------------- v1.0.13 — compact glass update card ---------------- */
+    function renderUpdate() {
+      const st = state.update || {};
+      const T = i18n[lang];
+      const card = document.getElementById("updateCard");
+      if (!card) return;
+      const v = st.version || "";
+      const pct = Math.max(0, Math.min(100, Number(st.percent) || 0));
+      const downloaded = st.status === "downloaded" && !st.dismissed;
+      const downloading = st.status === "downloading" && !st.dismissed;
+      const portable = st.status === "portable-available" && !st.dismissed;
+      const hasUpdate =
+        st.status === "available" ||
+        st.status === "downloading" ||
+        st.status === "downloaded" ||
+        st.status === "portable-available";
+      document.body.classList.toggle("wg-has-update", hasUpdate);
+
+      if (!downloaded && !portable && !downloading) {
+        card.hidden = true;
+        card.className = "update-card";
+        card.innerHTML = "";
+        return;
+      }
+      card.hidden = false;
+
+      if (downloading) {
+        card.className = "update-card is-downloading";
+        card.innerHTML =
+          '<div class="upd-head">' +
+            '<span class="upd-ico" aria-hidden="true">' + updIconDown + "</span>" +
+            '<span class="upd-title">' + fmt(T.updDownloading, v) + "</span>" +
+          "</div>" +
+          '<div class="upd-bar"><i style="width:' + pct + '%"></i></div>' +
+          '<div class="upd-sub" style="text-align:end">' + pct + "٪</div>";
+        return;
+      }
+
+      if (downloaded) {
+        card.className = "update-card is-ready";
+        card.innerHTML =
+          '<div class="upd-head">' +
+            '<span class="upd-ico" aria-hidden="true">' + updIconSpark + "</span>" +
+            '<span class="upd-title">' + fmt(T.updReadyTitle, v) + "</span>" +
+          "</div>" +
+          '<div class="upd-sub">' + T.updReadySub + "</div>" +
+          '<div class="upd-actions">' +
+            '<button class="upd-btn primary" id="updRestart" type="button" title="' + T.restart + '" aria-label="' + T.restart + '">' + updIconRestart + '<span class="upd-btn-txt">' + T.restart + "</span></button>" +
+            '<button class="upd-btn ghost" id="updLater" type="button">' + T.later + "</button>" +
+          "</div>";
+        document.getElementById("updRestart").addEventListener("click", () => window.waGlass.installUpdate());
+        document.getElementById("updLater").addEventListener("click", async () => {
+          state.update = Object.assign({}, state.update, { dismissed: true });
+          renderUpdate();
+          try { await window.waGlass.dismissUpdate(); } catch (e) {}
+        });
+        return;
+      }
+
+      if (portable) {
+        card.className = "update-card is-portable";
+        card.innerHTML =
+          '<div class="upd-head">' +
+            '<span class="upd-ico" aria-hidden="true">' + updIconSpark + "</span>" +
+            '<span class="upd-title">' + fmt(T.updPortableTitle, v) + "</span>" +
+          "</div>" +
+          '<div class="upd-sub">' + T.updPortableSub + "</div>" +
+          '<div class="upd-actions">' +
+            '<button class="upd-btn primary" id="updRelease" type="button" title="' + T.openRelease + '" aria-label="' + T.openRelease + '">' + updIconLink + '<span class="upd-btn-txt">' + T.openRelease + "</span></button>" +
+          "</div>";
+        document.getElementById("updRelease").addEventListener("click", () => window.waGlass.openReleasePage());
+      }
     }
 
     function applyLang() {
@@ -815,12 +1528,23 @@
         const k = el.dataset.i18n;
         if (i18n[lang][k] !== undefined) el.textContent = i18n[lang][k];
       });
+      document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+        const k = el.dataset.i18nTitle;
+        if (i18n[lang][k] !== undefined) {
+          el.title = i18n[lang][k];
+          el.setAttribute("aria-label", i18n[lang][k]);
+        }
+      });
       const footer = document.getElementById("railFooter");
       if (footer) footer.innerHTML = i18n[lang].footer;
       renderTheme();
       renderSound();
       renderAccounts();
       renderTopTitle();
+      renderConnection();
+      renderUpdate();
+      applyCollapseLabel();
+      requestAnimationFrame(positionSegPill);
     }
 
     function renderTheme() {
@@ -835,24 +1559,31 @@
       document.getElementById("soundLbl").textContent = audioMuted ? i18n[lang].muted : i18n[lang].sound;
       document.getElementById("soundBtn").classList.toggle("is-off", audioMuted);
       document.getElementById("soundBtn").setAttribute("aria-pressed", audioMuted ? "true" : "false");
+      const st = audioMuted ? i18n[lang].muted : i18n[lang].sound;
+      document.getElementById("soundBtn").title = st;
+      document.getElementById("soundBtn").setAttribute("aria-label", st);
     }
 
     function renderAccounts() {
       const seg = document.getElementById("accountSeg");
-      seg.innerHTML = "";
+      seg.querySelectorAll(".seg-btn").forEach((b) => b.remove());
       (state.config.accounts || []).forEach((acc) => {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "seg-btn" + (acc.id === state.config.activeAccountId ? " active" : "");
-        btn.title = displayAccountName(acc);
+        const isActive = acc.id === state.config.activeAccountId;
+        btn.className = "seg-btn" + (isActive ? " active" : "");
+        const name = displayAccountName(acc);
+        btn.title = name;
         btn.setAttribute("role", "tab");
-        btn.setAttribute("aria-selected", acc.id === state.config.activeAccountId ? "true" : "false");
+        btn.setAttribute("aria-selected", isActive ? "true" : "false");
+        btn.setAttribute("aria-label", name);
         const count = Number((state.unread && state.unread[acc.id]) || 0);
-        btn.innerHTML = `
-          <span class="seg-name"></span>
-          ${count > 0 ? `<span class="seg-badge">${count > 99 ? "99+" : count}</span>` : ""}
-        `;
-        btn.querySelector(".seg-name").textContent = displayAccountName(acc);
+        btn.innerHTML =
+          '<span class="seg-name"></span>' +
+          '<span class="seg-initial" aria-hidden="true"></span>' +
+          (count > 0 ? '<span class="seg-badge">' + (count > 99 ? "99+" : count) + "</span>" : "");
+        btn.querySelector(".seg-name").textContent = name;
+        btn.querySelector(".seg-initial").textContent = accountInitial(acc);
         btn.addEventListener("click", async () => {
           const id = await window.waGlass.switchAccount(acc.id);
           state.config.activeAccountId = id;
@@ -861,6 +1592,7 @@
         });
         seg.appendChild(btn);
       });
+      requestAnimationFrame(positionSegPill);
     }
 
     function fmtBytes(bytes) {
@@ -910,6 +1642,14 @@
         });
       }
     }
+
+    document.getElementById("collapseBtn").addEventListener("click", async () => {
+      try {
+        const collapsed = await window.waGlass.toggleSidebar();
+        state.config.sidebarCollapsed = Boolean(collapsed);
+        applyCollapsed(state.config.sidebarCollapsed);
+      } catch (e) {}
+    });
 
     document.getElementById("langBtn").addEventListener("click", () => {
       lang = lang === "fa" ? "en" : "fa";
@@ -971,8 +1711,16 @@
       if (e.key === "Enter") document.getElementById("pinSubmit").click();
     });
 
+    window.addEventListener("resize", positionSegPill);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(positionSegPill).catch(() => {});
+    }
+
     window.waGlass.getState().then(async (s) => {
       state = s;
+      if (!state.connection) state.connection = { accId: state.config.activeAccountId, status: "connecting" };
+      if (!state.update) state.update = { status: "idle", version: "", percent: 0, dismissed: false, portable: false };
+      applyCollapsed(Boolean(state.config.sidebarCollapsed));
       applyLang();
       renderLock();
       renderTopTitle();
@@ -982,9 +1730,12 @@
       } catch (e) {}
       renderSound();
       refreshCache();
+      requestAnimationFrame(positionSegPill);
+      setTimeout(positionSegPill, 120);
     });
     window.waGlass.onConfig((cfg) => {
       state.config = cfg;
+      applyCollapsed(Boolean(cfg && cfg.sidebarCollapsed));
       renderTheme();
       renderAccounts();
       renderTopTitle();
@@ -996,6 +1747,14 @@
     window.waGlass.onLock((l) => {
       state.isLocked = l;
       renderLock();
+    });
+    window.waGlass.onConnection((c) => {
+      state.connection = c || state.connection;
+      renderConnection();
+    });
+    window.waGlass.onUpdate((u) => {
+      state.update = u || state.update;
+      renderUpdate();
     });
   </script>
 </body>
