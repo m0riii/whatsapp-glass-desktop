@@ -1443,49 +1443,88 @@ section[data-testid="intro-panel"] {
 }
 
 /* ================================================================
-   v1.0.14 — OUTGOING TEXT HARD LOCK (Light Mode)
-   A per-chat theme left the message TEXT white on the pale ice-blue
-   bubble (it paints inner wrappers like div[dir], .copyable-text, p, a
-   — nodes that the old span/.selectable-text rule never matched).
-   Re-declare the outgoing content tokens on #main / [data-chat-theme] /
-   .message-out and force the navy ink on every text node inside an
-   outgoing bubble.
-   The :where(...) list contributes ZERO specificity, so the meta,
-   timestamp and tick rules below keep winning; svg/path/[data-icon]
-   are left untouched (ticks & icons).
+   v1.0.15 — DEEPER NAVY INK + MEDIUM WEIGHT HARD LOCK (Light Mode · Option 2)
+   #071928 · font-weight 500 on the pale ice-blue #c9e5f6 bubble.
+   Mori found the white-text bug's root cause: WhatsApp Web's per-chat
+   «Chat theme» injects dark bubble colours + white text overrides
+   (inline style / scoped vars on .message-out wrappers).
+   Every token is re-declared on #main / [data-chat-theme] / .message-out
+   AND the text rule carries an extra ID column (:not(#wg-never)) so it
+   beats any per-chat palette. Meta/timestamps stay #2e4a62 weight 400,
+   ticks stay two-tone, and svg / images / emoji / PDF thumbnails are
+   protected from the ink lock.
    ================================================================ */
 #main,
 #main [data-chat-theme],
 #main .message-out,
-#main .message-out * {
-  --WDS-systems-bubble-content-outgoing: #0c2336 !important;
-  --WDS-systems-bubble-content-outgoing-RGB: 12, 35, 54 !important;
-  --WDS-systems-bubble-content-deemphasized: #3b556b !important;
-  --WDS-systems-bubble-meta-outgoing: #3b556b !important;
-  --message-primary: #0c2336 !important;
-  --message-primary-rgb: 12, 35, 54 !important;
-  --primary-strong: #0c2336 !important;
-  --primary-stronger: #0c2336 !important;
-  --bubble-meta: #3b556b !important;
-  --bubble-text-out: #0c2336 !important;
-  --bubble-text: #0c2336 !important;
-  --chat-text-out: #0c2336 !important;
+#main .message-out *,
+#main .message-in,
+#main .message-in * {
+  --WDS-systems-bubble-content-outgoing: #071928 !important;
+  --WDS-systems-bubble-content-outgoing-RGB: 7, 25, 40 !important;
+  --WDS-systems-bubble-content-incoming: #071928 !important;
+  --WDS-systems-bubble-content-deemphasized: #2e4a62 !important;
+  --WDS-systems-bubble-meta-outgoing: #2e4a62 !important;
+  --message-primary: #071928 !important;
+  --message-primary-rgb: 7, 25, 40 !important;
+  --primary-strong: #071928 !important;
+  --primary-stronger: #071928 !important;
+  --bubble-meta: #2e4a62 !important;
+  --bubble-text-out: #071928 !important;
+  --bubble-text: #071928 !important;
+  --chat-text-out: #071928 !important;
 }
-#main .message-out :where(div, span, p, a, label, li, em, i, b, strong, code, blockquote, h1, h2, h3, h4):not([data-icon]) {
-  color: #0c2336 !important;
-  -webkit-text-fill-color: #0c2336 !important;
+/* All message text (outgoing locked hard + incoming for crispness):
+   deeper navy #071928 · weight 500. :where() adds zero specificity, so the
+   meta rule below (later + equal/higher) still wins for timestamps, and the
+   two-tone tick rules at the end of this file keep winning for ticks. */
+#main .message-out :where(div, span, p, a, label, li, b, strong, code, blockquote, h1, h2, h3, h4, pre):not(#wg-never):not([data-icon]),
+#main .message-in :where(div, span, p, a, label, li, b, strong, code, blockquote, h1, h2, h3, h4, pre):not(#wg-never):not([data-icon]) {
+  color: #071928 !important;
+  -webkit-text-fill-color: #071928 !important;
+  font-weight: 500 !important;
 }
-/* Meta, timestamps and system notes stay muted slate on the pale bubble */
-#main .message-out [data-testid="msg-meta"],
-#main .message-out [data-testid="msg-meta"] *,
-#main .message-out [data-icon="msg-time"],
-#main .message-out [data-icon="msg-time"] *,
-#main .message-out [data-icon="recalled"],
-#main .message-out [data-icon="recalled"] *,
-#main .message-out em,
-#main .message-out i {
-  color: #3b556b !important;
-  -webkit-text-fill-color: #3b556b !important;
+/* Meta, timestamps and system notes stay crisp slate on the pale bubbles */
+#main .message-out [data-testid="msg-meta"]:not(#wg-never),
+#main .message-out [data-testid="msg-meta"] :not(#wg-never),
+#main .message-out [data-icon="msg-time"]:not(#wg-never),
+#main .message-out [data-icon="msg-time"] :not(#wg-never),
+#main .message-out [data-icon="recalled"]:not(#wg-never),
+#main .message-out [data-icon="recalled"] :not(#wg-never),
+#main .message-out em:not(#wg-never),
+#main .message-out i:not(#wg-never),
+#main .message-in [data-testid="msg-meta"]:not(#wg-never),
+#main .message-in [data-testid="msg-meta"] :not(#wg-never),
+#main .message-in [data-icon="msg-time"]:not(#wg-never),
+#main .message-in [data-icon="msg-time"] :not(#wg-never),
+#main .message-in em:not(#wg-never),
+#main .message-in i:not(#wg-never) {
+  color: #2e4a62 !important;
+  -webkit-text-fill-color: #2e4a62 !important;
+  font-weight: 400 !important;
+}
+/* Preserve real bold formatting inside messages (weight 500 is the body default).
+   The repeated :not(#wg-never) adds an ID column so it outranks the 500 rule. */
+#main .message-out b:not(#wg-never):not(#wg-never),
+#main .message-out strong:not(#wg-never):not(#wg-never),
+#main .message-in b:not(#wg-never):not(#wg-never),
+#main .message-in strong:not(#wg-never):not(#wg-never) {
+  font-weight: 700 !important;
+}
+/* Protect SVGs, ticks, images, emoji and PDF/document thumbnails from the ink lock */
+#main .message-out svg:not(#wg-never),
+#main .message-out svg *:not(#wg-never),
+#main .message-in svg:not(#wg-never),
+#main .message-in svg *:not(#wg-never),
+#main .message-out img:not(#wg-never),
+#main .message-in img:not(#wg-never),
+#main .message-out canvas:not(#wg-never),
+#main .message-in canvas:not(#wg-never) {
+  font-weight: 400 !important;
+}
+#main .message-out img:not(#wg-never),
+#main .message-in img:not(#wg-never) {
+  -webkit-text-fill-color: initial !important;
 }
 
 /* ================================================================
@@ -1609,3 +1648,120 @@ section[data-testid="intro-panel"] {
   fill: url(#wg-tick-grad-light) #ea580c !important;
   color: #ea580c !important;
 }
+
+/* ================================================================
+   v1.0.15 — VOICE-NOTE MINI-PLAYER BAR · LIGHT MODE (Option 2 APPROVED)
+   «Frosted White Glass» (#f4faff / rgba(244,250,255,0.96)) + blur(18px),
+   crisp navy controls (#0c2336) and sky-blue mic badge / progress (#0284c7).
+   Replaces the harsh dark-blue bar whose dark pause / name / × icons were
+   unreadable.
+   Targets WhatsApp Web's audio / PTT player bar through safe attribute
+   hooks (data-testid / aria-label) — no guessed hashed class names.
+   ================================================================ */
+:is([data-testid*="audio-player"], [data-testid*="ptt-player"], [data-testid*="media-player"]):not(#wg-never),
+div[aria-label*="voice message" i]:not([data-testid="msg-container"] *):not(#wg-never) {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(244, 250, 255, 0.96) 100%) !important;
+  background-color: rgba(244, 250, 255, 0.96) !important;
+  backdrop-filter: blur(18px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.95) !important;
+  border-radius: 18px !important;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -6px 12px rgba(186, 230, 253, 0.28),
+    0 10px 26px rgba(2, 132, 199, 0.18),
+    0 2px 6px rgba(7, 89, 133, 0.10) !important;
+  color: #0c2336 !important;
+  -webkit-text-fill-color: #0c2336 !important;
+
+  /* re-declare the tokens WhatsApp's player components read */
+  --WDS-content-default: #0c2336 !important;
+  --WDS-content-deemphasized: #2e4a62 !important;
+  --WDS-content-action-default: #0284c7 !important;
+  --WDS-content-action-emphasized: #0369a1 !important;
+  --WDS-accent: #0284c7 !important;
+  --WDS-accent-emphasized: #0369a1 !important;
+  --WDS-surface-elevated-default: rgba(244, 250, 255, 0.96) !important;
+  --WDS-surface-default: rgba(244, 250, 255, 0.96) !important;
+  --panel-background-colored: transparent !important;
+  --panel-header-background: transparent !important;
+  --audio-track-background: rgba(2, 132, 199, 0.16) !important;
+  --audio-progress-incoming: #0284c7 !important;
+  --icon: #0c2336 !important;
+  --icon-high-emphasis: #0c2336 !important;
+  --primary: #0c2336 !important;
+  --primary-strong: #0c2336 !important;
+  --secondary: #2e4a62 !important;
+}
+
+/* Player text + controls (pause / play / name / speed / ×): crisp deep navy */
+:is([data-testid*="audio-player"], [data-testid*="ptt-player"], [data-testid*="media-player"]) :is(span, p, button, [role="button"], time, strong, b, label, div):not(#wg-never),
+div[aria-label*="voice message" i]:not([data-testid="msg-container"] *):not(#wg-never) :is(span, p, button, [role="button"], time, strong, b, label, div):not(#wg-never) {
+  color: #0c2336 !important;
+  -webkit-text-fill-color: #0c2336 !important;
+}
+:is([data-testid*="audio-player"], [data-testid*="ptt-player"], [data-testid*="media-player"]) svg:not(#wg-never),
+:is([data-testid*="audio-player"], [data-testid*="ptt-player"], [data-testid*="media-player"]) svg *:not(#wg-never),
+div[aria-label*="voice message" i]:not([data-testid="msg-container"] *):not(#wg-never) svg:not(#wg-never),
+div[aria-label*="voice message" i]:not([data-testid="msg-container"] *):not(#wg-never) svg *:not(#wg-never) {
+  color: #0c2336 !important;
+  fill: currentColor !important;
+  -webkit-text-fill-color: #0c2336 !important;
+}
+/* Player button hover / focus: soft sky-blue glass tint, never dark blue */
+/* Bare icon buttons (matches Option 2 mock: pause · 1× · × with no dark fills) */
+:is([data-testid*="audio-player"], [data-testid*="ptt-player"], [data-testid*="media-player"]) :is(button, [role="button"]):not(#wg-never),
+div[aria-label*="voice message" i]:not([data-testid="msg-container"] *):not(#wg-never) :is(button, [role="button"]):not(#wg-never) {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+:is([data-testid*="audio-player"], [data-testid*="ptt-player"], [data-testid*="media-player"]) :is(button, [role="button"]):hover:not(#wg-never),
+:is([data-testid*="audio-player"], [data-testid*="ptt-player"], [data-testid*="media-player"]) :is(button, [role="button"]):hover:not(#wg-never) *:not(#wg-never) {
+  color: #0284c7 !important;
+  -webkit-text-fill-color: #0284c7 !important;
+}
+:is([data-testid*="audio-player"], [data-testid*="ptt-player"], [data-testid*="media-player"]) :is(button, [role="button"]):hover:not(#wg-never),
+div[aria-label*="voice message" i]:not([data-testid="msg-container"] *):not(#wg-never) :is(button, [role="button"]):hover:not(#wg-never) {
+  background-color: rgba(2, 132, 199, 0.10) !important;
+  border-radius: 999px !important;
+}
+
+/* Microphone badge: crisp sky-blue #0284c7 */
+:is([data-testid*="audio-player"], [data-testid*="ptt-player"], [data-testid*="media-player"]) :is([data-icon*="mic" i], [data-testid*="mic" i], [aria-label*="microphone" i], [data-icon="ptt"], [title*="microphone" i]):not(#wg-never),
+:is([data-testid*="audio-player"], [data-testid*="ptt-player"], [data-testid*="media-player"]) :is([data-icon*="mic" i], [data-testid*="mic" i], [aria-label*="microphone" i], [data-icon="ptt"], [title*="microphone" i]):not(#wg-never) *,
+div[aria-label*="voice message" i]:not([data-testid="msg-container"] *):not(#wg-never) :is([data-icon*="mic" i], [data-testid*="mic" i], [aria-label*="microphone" i]):not(#wg-never),
+div[aria-label*="voice message" i]:not([data-testid="msg-container"] *):not(#wg-never) :is([data-icon*="mic" i], [data-testid*="mic" i], [aria-label*="microphone" i]):not(#wg-never) * {
+  color: #0284c7 !important;
+  fill: #0284c7 !important;
+  -webkit-text-fill-color: #0284c7 !important;
+}
+/* …but inside a filled blue mic badge chip the glyph turns crisp white */
+:is([data-testid*="audio-player"], [data-testid*="ptt-player"], [data-testid*="media-player"]) :is([data-testid*="mic-badge" i], [data-testid*="ptt-badge" i]):not(#wg-never),
+:is([data-testid*="audio-player"], [data-testid*="ptt-player"], [data-testid*="media-player"]) :is([data-testid*="mic-badge" i], [data-testid*="ptt-badge" i]):not(#wg-never) *,
+div[aria-label*="voice message" i]:not([data-testid="msg-container"] *):not(#wg-never) :is([data-testid*="mic-badge" i], [data-testid*="ptt-badge" i]):not(#wg-never),
+div[aria-label*="voice message" i]:not([data-testid="msg-container"] *):not(#wg-never) :is([data-testid*="mic-badge" i], [data-testid*="ptt-badge" i]):not(#wg-never) * {
+  color: #ffffff !important;
+  fill: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+:is([data-testid*="audio-player"], [data-testid*="ptt-player"], [data-testid*="media-player"]) :is([data-testid*="mic-badge" i], [data-testid*="ptt-badge" i]):not(#wg-never) {
+  background-color: #0284c7 !important;
+  border-radius: 999px !important;
+}
+
+/* Playback progress bar: crisp sky-blue #0284c7 on a pale ice track */
+:is([data-testid*="audio-player"], [data-testid*="ptt-player"], [data-testid*="media-player"]) :is([role="progressbar"], progress, [role="slider"], [data-testid*="progress" i], [data-testid*="seek" i]):not(#wg-never),
+div[aria-label*="voice message" i]:not([data-testid="msg-container"] *):not(#wg-never) :is([role="progressbar"], progress, [role="slider"]):not(#wg-never) {
+  accent-color: #0284c7 !important;
+  background-color: rgba(2, 132, 199, 0.16) !important;
+  border-radius: 999px !important;
+}
+:is([data-testid*="audio-player"], [data-testid*="ptt-player"], [data-testid*="media-player"]) :is([role="progressbar"], [role="slider"], [data-testid*="progress" i], [data-testid*="seek" i]):not(#wg-never) > :not(#wg-never),
+div[aria-label*="voice message" i]:not([data-testid="msg-container"] *):not(#wg-never) :is([role="progressbar"], [role="slider"]):not(#wg-never) > :not(#wg-never) {
+  background-color: #0284c7 !important;
+}
+progress::-webkit-progress-value { background-color: #0284c7 !important; }
+progress::-webkit-progress-bar { background-color: rgba(2, 132, 199, 0.16) !important; }

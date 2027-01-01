@@ -8,7 +8,7 @@ const {
   nativeImage,
   shell,
   session,
-  Notification,
+  screen,
   nativeTheme
 } = require("electron");
 const path = require("path");
@@ -16,6 +16,15 @@ const fs = require("fs");
 const https = require("https");
 
 const WA_URL = "https://web.whatsapp.com/";
+
+// v1.0.15 — Windows taskbar / notification identity. Without this Windows shows
+// the ugly "electron.app.WhatsApp Glass" name everywhere (tray, toasts, AUMID).
+const APP_USER_MODEL_ID = "com.mori.whatsappglass";
+try {
+  if (app && typeof app.setAppUserModelId === "function") {
+    app.setAppUserModelId(APP_USER_MODEL_ID);
+  }
+} catch (e) {}
 
 // v1.0.13 — official release feed for the in-app updater (electron-updater)
 const RELEASES_REPO = "m0riii/whatsapp-glass-desktop";
@@ -112,7 +121,7 @@ const TOPBAR_HEIGHT = 44;
 
 const DEFAULT_CONFIG = {
   theme: "light", // "light" = Sky-Blue CleanMyMac | "dark" = Emerald Glass
-  hdMode: true,
+  alwaysOnTop: false, // v1.0.15 — real «روی همه پنجره‌ها» pin toggle (replaces decorative HD Send)
   audioMuted: false,
   pinHash: "", // empty = disabled
   minimizeToTray: true,
@@ -223,18 +232,10 @@ function getThemeMode() {
 function buildThemeCSS(mode) {
   if (cachedFontCSS === null) cachedFontCSS = buildFontFaceCSS();
   const themeCSS = readThemeCSS(mode);
-  const hdCSS = config.hdMode
-    ? `
-        /* Highlight native HD button inside WhatsApp Web media viewer */
-        button[aria-label*="HD" i],
-        button[title*="HD" i],
-        div[aria-label*="HD" i] {
-          box-shadow: 0 0 0 2px ${mode === "dark" ? "#34d399" : "#0284c7"} !important;
-          border-radius: 999px !important;
-        }
-      `
-    : "";
-  return `${cachedFontCSS}\n${themeCSS}\n${hdCSS}`;
+  // v1.0.15 — the decorative HD highlight CSS is gone: the HD Send button was
+  // replaced by the real Always on Top pin toggle. Any legacy config.hdMode
+  // value is simply ignored.
+  return `${cachedFontCSS}\n${themeCSS}`;
 }
 
 /**
@@ -756,6 +757,258 @@ function initAutoUpdater() {
   }
 }
 
+// ---------------------------------------------------------------------------
+// v1.0.15 — top-right floating Liquid Glass notification banner
+// Replaces the generic «N پیام خوانده‌نشده دارید» Windows toast with a compact
+// re-usable transparent BrowserWindow (shell/notify.html) that shows the real
+// sender name, message preview and avatar captured from WhatsApp's own
+// window.Notification (see wa-preload.js).
+// ---------------------------------------------------------------------------
+const BANNER_WIDTH = 372;
+const BANNER_HEIGHT = 104;
+const BANNER_MARGIN = 12;
+const BANNER_AUTO_DISMISS_MS = 5200;
+
+let notifyWin = null;
+let bannerTimer = null;
+let bannerHideTimer = null;
+let currentBanner = null;
+
+function getAccIdByWebContents(wc) {
+  for (const [id, view] of views.entries()) {
+    try {
+      if (view && view.webContents === wc) return id;
+    } catch (e) {}
+  }
+  return "";
+}
+
+function sanitizeNotifyPayload(data) {
+  const d = data && typeof data === "object" ? data : {};
+  return {
+    id: String(d.id || "").slice(0, 80),
+    sender: String(d.title || "").trim().slice(0, 140),
+    body: String(d.body || "").trim().slice(0, 500),
+    tag: String(d.tag || "").slice(0, 140)
+  };
+}
+
+function ensureNotifyWindow() {
+  if (notifyWin && !notifyWin.isDestroyed()) return notifyWin;
+  let wa = { x: 0, y: 0, width: 1280, height: 800 };
+  try {
+    const display = screen && typeof screen.getPrimaryDisplay === "function"
+      ? screen.getPrimaryDisplay()
+      : null;
+    if (display && display.workArea) wa = display.workArea;
+  } catch (e) {}
+  const x = Math.round(wa.x + wa.width - BANNER_WIDTH - BANNER_MARGIN);
+  const y = Math.round(wa.y + BANNER_MARGIN);
+  notifyWin = new BrowserWindow({
+    width: BANNER_WIDTH,
+    height: BANNER_HEIGHT,
+    x,
+    y,
+    frame: false,
+    transparent: true,
+    backgroundColor: "#00000000",
+    alwaysOnTop: true,
+    skipTaskbar: true,
+    focusable: false,
+    resizable: false,
+    movable: false,
+    minimizable: false,
+    maximizable: false,
+    fullscreenable: false,
+    hasShadow: false,
+    show: false,
+    webPreferences: {
+      preload: path.join(__dirname, "notify-preload.js"),
+      contextIsolation: true,
+      nodeIntegration: false,
+      sandbox: true
+    }
+  });
+  try {
+    notifyWin.setAlwaysOnTop(true, "screen-saver");
+  } catch (e) {}
+  try {
+    notifyWin.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
+  } catch (e) {}
+  try {
+    notifyWin.loadFile(path.join(__dirname, "shell", "notify.html"));
+  } catch (e) {}
+  notifyWin.on("closed", () => {
+    notifyWin = null;
+  });
+  return notifyWin;
+}
+
+function sendToNotifyWindow(channel, payload) {
+  const w = ensureNotifyWindow();
+  if (!w || w.isDestroyed()) return;
+  const deliver = () => {
+    try {
+      if (!w.isDestroyed()) w.webContents.send(channel, payload);
+    } catch (e) {}
+  };
+  try {
+    if (typeof w.webContents.isLoading === "function" && w.webContents.isLoading()) {
+      w.webContents.once("did-finish-load", deliver);
+      return;
+    }
+  } catch (e) {}
+  deliver();
+}
+
+function pushThemeToBanner() {
+  try {
+    if (notifyWin && !notifyWin.isDestroyed()) {
+      notifyWin.webContents.send("notify:config", { theme: getThemeMode() });
+    }
+  } catch (e) {}
+}
+
+function dismissBanner() {
+  if (bannerTimer) {
+    clearTimeout(bannerTimer);
+    bannerTimer = null;
+  }
+  currentBanner = null;
+  if (notifyWin && !notifyWin.isDestroyed()) {
+    try {
+      notifyWin.webContents.send("notify:hide");
+    } catch (e) {}
+    if (bannerHideTimer) clearTimeout(bannerHideTimer);
+    bannerHideTimer = setTimeout(() => {
+      bannerHideTimer = null;
+      if (notifyWin && !notifyWin.isDestroyed()) {
+        try {
+          notifyWin.hide();
+        } catch (e) {}
+      }
+    }, 240);
+    if (bannerHideTimer && typeof bannerHideTimer.unref === "function") {
+      bannerHideTimer.unref();
+    }
+  }
+}
+
+function shouldShowBanner() {
+  if (isLocked) return false;
+  if (!mainWindow || mainWindow.isDestroyed()) return false;
+  try {
+    const focused =
+      typeof mainWindow.isFocused === "function" ? mainWindow.isFocused() : false;
+    const visible =
+      typeof mainWindow.isVisible === "function" ? mainWindow.isVisible() : true;
+    // Only when the app is not focused or not visible (hidden to tray / minimized)
+    if (focused && visible) return false;
+  } catch (e) {}
+  return true;
+}
+
+function showBanner(payload) {
+  if (!payload || !shouldShowBanner()) return false;
+  const acc = (config.accounts || []).find((a) => a.id === payload.accId) || null;
+  const bannerWin = ensureNotifyWindow();
+  if (!bannerWin) return false;
+  const now = new Date();
+  const time = `${String(now.getHours()).padStart(2, "0")}:${String(
+    now.getMinutes()
+  ).padStart(2, "0")}`;
+  currentBanner = {
+    id: payload.id,
+    accId: payload.accId,
+    accName: acc ? acc.name : "",
+    sender: payload.sender || (acc ? acc.name : ""),
+    body: payload.body,
+    icon: payload.icon || "",
+    theme: getThemeMode(),
+    time
+  };
+  sendToNotifyWindow("notify:show", currentBanner);
+  try {
+    if (typeof bannerWin.showInactive === "function") bannerWin.showInactive();
+    else bannerWin.show();
+  } catch (e) {}
+  if (bannerTimer) clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(() => dismissBanner(), BANNER_AUTO_DISMISS_MS);
+  if (bannerTimer && typeof bannerTimer.unref === "function") {
+    bannerTimer.unref();
+  }
+  return true;
+}
+
+// WhatsApp's own window.Notification (captured by wa-preload.js) → glass banner
+ipcMain.on("wa:notify", (event, data) => {
+  const accId = getAccIdByWebContents(event && event.sender);
+  if (!accId) return;
+  const n = sanitizeNotifyPayload(data);
+  if (!n.sender && !n.body) return;
+  showBanner({ ...n, accId, icon: "" });
+});
+
+// Avatar resolved asynchronously inside the WhatsApp page (blob/https → data:)
+ipcMain.on("wa:notify-icon", (event, data) => {
+  const accId = getAccIdByWebContents(event && event.sender);
+  if (!accId || !currentBanner || currentBanner.accId !== accId) return;
+  const d = data && typeof data === "object" ? data : {};
+  const id = String(d.id || "");
+  const icon = String(d.icon || "");
+  if (!id || id !== currentBanner.id) return;
+  if (!/^data:image\//i.test(icon) || icon.length > 220000) return;
+  currentBanner.icon = icon;
+  try {
+    if (notifyWin && !notifyWin.isDestroyed()) {
+      notifyWin.webContents.send("notify:icon", { id, icon });
+    }
+  } catch (e) {}
+});
+
+ipcMain.on("notify:dismiss", () => {
+  dismissBanner();
+});
+
+ipcMain.on("notify:click", () => {
+  const banner = currentBanner;
+  dismissBanner();
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  try {
+    if (typeof mainWindow.isVisible === "function" && !mainWindow.isVisible()) {
+      mainWindow.show();
+    }
+    mainWindow.focus();
+  } catch (e) {}
+  if (
+    banner &&
+    banner.accId &&
+    views.has(banner.accId) &&
+    config.activeAccountId !== banner.accId
+  ) {
+    config.activeAccountId = banner.accId;
+    saveConfig();
+    injectThemeIntoView(banner.accId);
+    scheduleLayout();
+    pushConnectionStatus();
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      try {
+        mainWindow.webContents.send("state:config", config);
+      } catch (e) {}
+    }
+  }
+});
+
+// v1.0.15 — ask wa-preload.js to re-assert the main-world Notification wrapper
+// (idempotent; safe to call on every load / in-page navigation).
+function reinjectNotifyPatch(view) {
+  try {
+    if (view && view.webContents && !view.webContents.isDestroyed()) {
+      view.webContents.send("wa:reinject-notify");
+    }
+  } catch (e) {}
+}
+
 function createAccountView(acc) {
   if (views.has(acc.id)) return views.get(acc.id);
 
@@ -781,6 +1034,10 @@ function createAccountView(acc) {
   const view = new BrowserView({
     webPreferences: {
       partition: acc.partition,
+      // v1.0.15 — sandboxed preload that bridges WhatsApp's own
+      // window.Notification events (sender name + message preview + avatar)
+      // to the top-right Liquid Glass banner.
+      preload: path.join(__dirname, "wa-preload.js"),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -802,6 +1059,7 @@ function createAccountView(acc) {
 
   view.webContents.on("dom-ready", () => {
     injectThemeIntoView(acc.id);
+    reinjectNotifyPatch(view);
   });
 
   // v1.0.13 — connection status: loading → Connecting…, finished → Connected,
@@ -829,8 +1087,10 @@ function createAccountView(acc) {
   view.webContents.on("did-finish-load", () => {
     setConnectionStatus(acc.id, "connected");
     injectThemeIntoView(acc.id);
+    reinjectNotifyPatch(view);
     setTimeout(() => injectThemeIntoView(acc.id), 1500);
     setTimeout(() => injectThemeIntoView(acc.id), 4000);
+    setTimeout(() => reinjectNotifyPatch(view), 2500);
   });
 
   // v1.0.13 — WhatsApp Web is an SPA: opening / switching a chat fires an
@@ -838,21 +1098,16 @@ function createAccountView(acc) {
   // never renders unstyled (bright native bubble / wrong ticks).
   view.webContents.on("did-navigate-in-page", () => {
     injectThemeIntoView(acc.id);
+    reinjectNotifyPatch(view);
   });
 
   view.webContents.on("page-title-updated", (_ev, title) => {
+    // v1.0.15 — only the unread count is read from the title now (tray tooltip
+    // + red badges). The old generic «N پیام خوانده‌نشده دارید» Windows toast
+    // is gone; real notifications arrive through wa:notify → glass banner.
     const count = parseUnreadFromTitle(title);
-    const prev = unreadByAcc.get(acc.id) || 0;
     unreadByAcc.set(acc.id, count);
     updateTrayAndBadges();
-    if (count > prev && mainWindow && !mainWindow.isFocused()) {
-      if (Notification.isSupported()) {
-        new Notification({
-          title: `WhatsApp Glass · ${acc.name}`,
-          body: `${count} پیام خوانده‌نشده دارید`
-        }).show();
-      }
-    }
   });
 
   views.set(acc.id, view);
@@ -894,6 +1149,7 @@ function createTray() {
         config.theme = config.theme === "dark" ? "light" : "dark";
         saveConfig();
         views.forEach((_v, id) => injectThemeIntoView(id));
+        pushThemeToBanner();
         if (mainWindow) mainWindow.webContents.send("state:config", config);
       }
     },
@@ -942,6 +1198,13 @@ function createWindow() {
       nodeIntegration: false
     }
   });
+
+  // v1.0.15 — real Always on Top state restored from config.json
+  try {
+    if (typeof mainWindow.setAlwaysOnTop === "function") {
+      mainWindow.setAlwaysOnTop(Boolean(config.alwaysOnTop));
+    }
+  } catch (e) {}
 
   mainWindow.loadFile(path.join(__dirname, "shell", "index.html"));
   attachDevToolsShortcut(mainWindow.webContents);
@@ -1012,14 +1275,22 @@ ipcMain.handle("theme:toggle", () => {
   config.theme = config.theme === "dark" ? "light" : "dark";
   saveConfig();
   views.forEach((_v, id) => injectThemeIntoView(id));
+  pushThemeToBanner();
   return config.theme;
 });
 
-ipcMain.handle("hd:toggle", () => {
-  config.hdMode = !config.hdMode;
+// v1.0.15 — real Always on Top pin (replaces the decorative HD Send toggle)
+ipcMain.handle("window:toggleAlwaysOnTop", () => {
+  config.alwaysOnTop = !config.alwaysOnTop;
   saveConfig();
-  views.forEach((_v, id) => injectThemeIntoView(id));
-  return config.hdMode;
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    try {
+      if (typeof mainWindow.setAlwaysOnTop === "function") {
+        mainWindow.setAlwaysOnTop(Boolean(config.alwaysOnTop));
+      }
+    } catch (e) {}
+  }
+  return Boolean(config.alwaysOnTop);
 });
 
 ipcMain.handle("account:switch", (_ev, accId) => {
