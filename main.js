@@ -21,20 +21,33 @@ const WA_URL = "https://web.whatsapp.com/";
 const RELEASES_REPO = "m0riii/whatsapp-glass-desktop";
 const RELEASE_PAGE_URL = `https://github.com/${RELEASES_REPO}/releases/latest`;
 
-// v1.0.13 — SVG paint servers for the two-tone read receipts (✓✓).
+// v1.0.14 — SVG paint servers for the two-tone read receipts (✓✓).
 // WhatsApp renders [data-icon="msg-dblcheck-ack"] as ONE combined <path>, so a
-// plain fill cannot split the two ticks. These objectBoundingBox gradients are
-// injected once per page and referenced from the theme CSS via fill: url(#id).
-// The gradient axis (0.2361,0.3080 → 1.1670,1.4464) was measured perpendicular
-// to the tick strokes, so the color change falls exactly in the empty gap
-// between tick 1 and tick 2 (offsets 0.509 → 0.547).
+// plain fill cannot split the two ticks. These gradients are injected once per
+// page and referenced from the theme CSS via fill: url(#id).
+//
+// v1.0.13 ROOT CAUSE: the old gradient used objectBoundingBox coordinates
+// (0.2361,0.3080 → 1.1670,1.4464) whose projection never reached the 0.509
+// switch across the real 16×15 glyph — Chromium painted the whole path at the
+// first stop (solid fallback colour), so BOTH ticks stayed one colour.
+// v1.0.14 fixes it with userSpaceOnUse coordinates in the icon's own 16×15
+// viewBox space: axis along n=(1,1)/√2 (perpendicular to the tick strokes),
+// from s=6.2 → s=14.6 through (s/√2, s/√2). Measured on the real combined
+// path, the gap between tick 1 and tick 2 is s≈11.47→11.88, so the colour
+// switch sits at offset 0.645→0.665 (s≈11.7) — exactly in the empty gap.
+//
+// The host <svg id="wg-tick-defs"> is a 0x0 rendered element (NEVER
+// display:none — Chromium ignores paint servers inside a display:none SVG).
+// Colours (approved by Mori): light = vivid orange #ea580c + vivid green
+// #16a34a; dark = bright orange #fb923c + bright lime-green #86efac.
+const TICK_GRADIENT_DEFS_VERSION = "1014";
 const TICK_GRADIENT_DEFS =
   "<defs>" +
-  '<linearGradient id="wg-tick-grad-light" gradientUnits="objectBoundingBox" x1="0.2361" y1="0.3080" x2="1.1670" y2="1.4464">' +
-  '<stop offset="0" stop-color="#0284c7"/><stop offset="0.509" stop-color="#0284c7"/><stop offset="0.547" stop-color="#10b981"/><stop offset="1" stop-color="#10b981"/>' +
+  '<linearGradient id="wg-tick-grad-light" gradientUnits="userSpaceOnUse" x1="4.384" y1="4.384" x2="10.324" y2="10.324">' +
+  '<stop offset="0" stop-color="#ea580c"/><stop offset="0.645" stop-color="#ea580c"/><stop offset="0.665" stop-color="#16a34a"/><stop offset="1" stop-color="#16a34a"/>' +
   "</linearGradient>" +
-  '<linearGradient id="wg-tick-grad-dark" gradientUnits="objectBoundingBox" x1="0.2361" y1="0.3080" x2="1.1670" y2="1.4464">' +
-  '<stop offset="0" stop-color="#fbbf24"/><stop offset="0.509" stop-color="#fbbf24"/><stop offset="0.547" stop-color="#ffffff"/><stop offset="1" stop-color="#ffffff"/>' +
+  '<linearGradient id="wg-tick-grad-dark" gradientUnits="userSpaceOnUse" x1="4.384" y1="4.384" x2="10.324" y2="10.324">' +
+  '<stop offset="0" stop-color="#fb923c"/><stop offset="0.645" stop-color="#fb923c"/><stop offset="0.665" stop-color="#86efac"/><stop offset="1" stop-color="#86efac"/>' +
   "</linearGradient>" +
   "</defs>";
 
@@ -108,7 +121,7 @@ const DEFAULT_CONFIG = {
     { id: "acc2", name: "شرکت", partition: "persist:wa_acc2" }
   ],
   activeAccountId: "acc1",
-  sidebarCollapsed: false // v1.0.13 — 228px ↔ 64px collapsible rail
+  sidebarCollapsed: true // v1.0.14 — 228px ↔ 64px collapsible rail (starts compact; saved config.json overrides)
 };
 
 let mainWindow = null;
@@ -280,23 +293,63 @@ function injectThemeIntoView(accId) {
             }
             if (styleEl.textContent !== css) styleEl.textContent = css;
           } catch (e) {}
+          // v1.0.14 — paint servers for the two-tone read receipts (single-path svg)
+          const tickVer = ${JSON.stringify(TICK_GRADIENT_DEFS_VERSION)};
+          const tickDefs = ${JSON.stringify(TICK_GRADIENT_DEFS)};
+          const ensureTickDefs = () => {
+            try {
+              let defs = document.getElementById("wg-tick-defs");
+              if (!defs) {
+                defs = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                defs.id = "wg-tick-defs";
+                defs.setAttribute("width", "0");
+                defs.setAttribute("height", "0");
+                defs.setAttribute("aria-hidden", "true");
+                defs.setAttribute("focusable", "false");
+                defs.style.position = "absolute";
+                defs.style.top = "-9999px";
+                defs.style.left = "-9999px";
+                defs.style.width = "0";
+                defs.style.height = "0";
+                defs.style.overflow = "hidden";
+                defs.style.pointerEvents = "none";
+                (document.body || document.documentElement).appendChild(defs);
+              }
+              if (defs.getAttribute("data-wg-ver") !== tickVer) {
+                defs.innerHTML = tickDefs;
+                defs.setAttribute("data-wg-ver", tickVer);
+              }
+            } catch (e) {}
+          };
+          // v1.0.14 — keep our stylesheet as the LAST child of <head> (so no
+          // WhatsApp style appended later can win an equal-specificity tie)
+          // and keep the tick paint-server SVG alive. Zero-overhead guarded
+          // observer: one rAF-throttled pass per mutation burst; re-appending
+          // our own <style> cannot loop because the next pass is a no-op.
+          const ensureHeadOrder = () => {
+            try {
+              const st = document.getElementById("wg-theme-style");
+              const host = document.head || document.documentElement;
+              if (st && host && host.lastElementChild !== st) host.appendChild(st);
+              ensureTickDefs();
+            } catch (e) {}
+          };
+          ensureHeadOrder();
           try {
-            // v1.0.13 — paint servers for the two-tone read receipts (single-path svg)
-            let defs = document.getElementById("wg-tick-defs");
-            if (!defs) {
-              defs = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-              defs.id = "wg-tick-defs";
-              defs.setAttribute("width", "0");
-              defs.setAttribute("height", "0");
-              defs.setAttribute("aria-hidden", "true");
-              defs.setAttribute("focusable", "false");
-              defs.style.position = "absolute";
-              defs.style.width = "0";
-              defs.style.height = "0";
-              defs.style.overflow = "hidden";
-              defs.style.pointerEvents = "none";
-              defs.innerHTML = ${JSON.stringify(TICK_GRADIENT_DEFS)};
-              (document.body || document.documentElement).appendChild(defs);
+            if (!window.__wgHeadGuard && document.head) {
+              window.__wgHeadGuard = true;
+              let wgScheduled = false;
+              const obs = new MutationObserver(() => {
+                if (wgScheduled) return;
+                wgScheduled = true;
+                const run = () => {
+                  wgScheduled = false;
+                  ensureHeadOrder();
+                };
+                if (typeof requestAnimationFrame === "function") requestAnimationFrame(run);
+                else setTimeout(run, 60);
+              });
+              obs.observe(document.head, { childList: true });
             }
           } catch (e) {}
         })();`,

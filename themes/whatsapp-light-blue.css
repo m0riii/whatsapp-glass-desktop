@@ -1443,55 +1443,169 @@ section[data-testid="intro-panel"] {
 }
 
 /* ================================================================
-   v1.0.13 — TWO-TONE READ RECEIPTS (✓✓ read only)
-   Light: tick 1 (left) sky blue #0284c7 · tick 2 (right) emerald #10b981
+   v1.0.14 — OUTGOING TEXT HARD LOCK (Light Mode)
+   A per-chat theme left the message TEXT white on the pale ice-blue
+   bubble (it paints inner wrappers like div[dir], .copyable-text, p, a
+   — nodes that the old span/.selectable-text rule never matched).
+   Re-declare the outgoing content tokens on #main / [data-chat-theme] /
+   .message-out and force the navy ink on every text node inside an
+   outgoing bubble.
+   The :where(...) list contributes ZERO specificity, so the meta,
+   timestamp and tick rules below keep winning; svg/path/[data-icon]
+   are left untouched (ticks & icons).
+   ================================================================ */
+#main,
+#main [data-chat-theme],
+#main .message-out,
+#main .message-out * {
+  --WDS-systems-bubble-content-outgoing: #0c2336 !important;
+  --WDS-systems-bubble-content-outgoing-RGB: 12, 35, 54 !important;
+  --WDS-systems-bubble-content-deemphasized: #3b556b !important;
+  --WDS-systems-bubble-meta-outgoing: #3b556b !important;
+  --message-primary: #0c2336 !important;
+  --message-primary-rgb: 12, 35, 54 !important;
+  --primary-strong: #0c2336 !important;
+  --primary-stronger: #0c2336 !important;
+  --bubble-meta: #3b556b !important;
+  --bubble-text-out: #0c2336 !important;
+  --bubble-text: #0c2336 !important;
+  --chat-text-out: #0c2336 !important;
+}
+#main .message-out :where(div, span, p, a, label, li, em, i, b, strong, code, blockquote, h1, h2, h3, h4):not([data-icon]) {
+  color: #0c2336 !important;
+  -webkit-text-fill-color: #0c2336 !important;
+}
+/* Meta, timestamps and system notes stay muted slate on the pale bubble */
+#main .message-out [data-testid="msg-meta"],
+#main .message-out [data-testid="msg-meta"] *,
+#main .message-out [data-icon="msg-time"],
+#main .message-out [data-icon="msg-time"] *,
+#main .message-out [data-icon="recalled"],
+#main .message-out [data-icon="recalled"] *,
+#main .message-out em,
+#main .message-out i {
+  color: #3b556b !important;
+  -webkit-text-fill-color: #3b556b !important;
+}
+
+/* ================================================================
+   v1.0.14 — POLISHED LIQUID-GLASS CHAT-ROW HOVER CARD (Light)
+   - safe horizontal inset: never hugs/clips the pane edge or scrollbar
+   - zero vertical overflow: no negative margin / scale, so the card can
+     never cover the "Yesterday" timestamp of the row below
+   - crisp top inner specular highlight + delicate frosted rim + a tight
+     grounded shadow for a true Liquid Glass look
+   ================================================================ */
+#pane-side [data-testid="cell-frame-container"]:not(#wg-never) {
+  box-sizing: border-box !important;
+  margin: 0 12px 0 8px !important;
+  width: calc(100% - 20px) !important;
+  max-width: calc(100% - 20px) !important;
+  overflow: hidden !important;
+  border: 1px solid transparent !important;
+  border-radius: 14px !important;
+  transform: none !important;
+  transition: background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease !important;
+}
+#pane-side [data-testid="cell-frame-container"]:hover:not([aria-selected="true"]):not(#wg-never) {
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.16) 38%, rgba(255, 255, 255, 0) 62%) !important;
+  background-repeat: no-repeat !important;
+  border: 1px solid rgba(158, 205, 232, 0.92) !important;
+  border-radius: 14px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(2, 132, 199, 0.06),
+    0 2px 6px rgba(2, 132, 199, 0.13) !important;
+  transform: translateY(-1px) !important;
+  overflow: hidden !important;
+  transition: background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease !important;
+}
+/* ================================================================
+   v1.0.14 — TWO-TONE READ RECEIPTS (✓✓ read only)
+   Light: tick 1 (left) **vivid orange #ea580c** · tick 2 (right) **vivid green #16a34a**
    Single sent ✓ and grey delivered ✓✓ stay untouched — every selector
    below matches only acknowledged (read) receipts.
    • 2-<path> icons: first path = tick 1, last path = tick 2
-   • 1 combined <path>: <linearGradient id="wg-tick-grad-light"> injected
-     once per page by main.js; the axis runs perpendicular to the tick
-     strokes so the color change sits in the empty gap between the ticks.
+   • 1 combined <path>: <linearGradient id="wg-tick-grad-light"> injected once per
+     page by main.js (rendered 0x0 SVG in <body>, NEVER display:none);
+     the axis runs perpendicular to the tick strokes so the colour
+     change sits in the empty gap between the two ticks.
+   The :not(#wg-never) bump adds one ID column of specificity (it always
+   matches) so the tick ink beats the timestamp/meta colour rules.
    ================================================================ */
-[data-icon="msg-dblcheck"][aria-label*="read" i],
-[data-testid="msg-dblcheck"][aria-label*="read" i],
-[data-icon="msg-dblcheck-ack"],
-[data-testid="msg-dblcheck-ack"],
-.message-out span[aria-label*="Read" i],
-.message-out span[aria-label*="Seen" i],
-.message-out svg[aria-label*="Read" i],
-.message-out svg[aria-label*="Seen" i] {
-  color: #0284c7 !important;
-  -webkit-text-fill-color: #0284c7 !important;
+#main .message-out [data-icon="msg-dblcheck-ack"]:not(#wg-never),
+#main .message-out [data-testid="msg-dblcheck-ack"]:not(#wg-never),
+#main .message-out [data-icon="msg-dblcheck"][aria-label*="read" i]:not(#wg-never),
+#main .message-out [data-testid="msg-dblcheck"][aria-label*="read" i]:not(#wg-never),
+#main .message-out [data-icon="msg-dblcheck"][aria-label*="خوانده"]:not(#wg-never),
+#main .message-out [data-testid="msg-dblcheck"][aria-label*="خوانده"]:not(#wg-never),
+#main .message-out span[aria-label*="Read" i]:not(#wg-never),
+#main .message-out span[aria-label*="Seen" i]:not(#wg-never),
+#main .message-out span[aria-label*="خوانده"]:not(#wg-never),
+#main .message-out svg[aria-label*="Read" i]:not(#wg-never),
+#main .message-out svg[aria-label*="Seen" i]:not(#wg-never),
+#main .message-out [data-testid="msg-dblcheck"] path:not(#wg-never)[fill="#53bdeb"],
+#main .message-out [data-testid="msg-dblcheck"] path:not(#wg-never)[fill="#0ea5e9"],
+#main .message-out [data-testid="msg-dblcheck"] path:not(#wg-never)[fill="#34d399"] {
+  color: #ea580c !important;
+  -webkit-text-fill-color: #ea580c !important;
+  --icon-ack: #ea580c !important;
+  --ack-blue: #ea580c !important;
+  --WDS-content-action-default-read: #ea580c !important;
 }
-[data-icon="msg-dblcheck"][aria-label*="read" i] svg path:not(:only-of-type):first-of-type,
-[data-testid="msg-dblcheck"][aria-label*="read" i] svg path:not(:only-of-type):first-of-type,
-[data-icon="msg-dblcheck-ack"] svg path:not(:only-of-type):first-of-type,
-[data-testid="msg-dblcheck-ack"] svg path:not(:only-of-type):first-of-type,
-.message-out span[aria-label*="Read" i] svg path:not(:only-of-type):first-of-type,
-.message-out span[aria-label*="Seen" i] svg path:not(:only-of-type):first-of-type,
-.message-out svg[aria-label*="Read" i] path:not(:only-of-type):first-of-type,
-.message-out svg[aria-label*="Seen" i] path:not(:only-of-type):first-of-type {
-  fill: #0284c7 !important;
-  color: #0284c7 !important;
+/* Read icon paths — tick 1 (left) */
+#main .message-out [data-icon="msg-dblcheck-ack"] path:not(:only-of-type):first-of-type,
+#main .message-out [data-testid="msg-dblcheck-ack"] path:not(:only-of-type):first-of-type,
+#main .message-out [data-icon="msg-dblcheck"][aria-label*="read" i] path:not(:only-of-type):first-of-type,
+#main .message-out [data-testid="msg-dblcheck"][aria-label*="read" i] path:not(:only-of-type):first-of-type,
+#main .message-out [data-icon="msg-dblcheck"][aria-label*="خوانده"] path:not(:only-of-type):first-of-type,
+#main .message-out [data-testid="msg-dblcheck"][aria-label*="خوانده"] path:not(:only-of-type):first-of-type,
+#main .message-out span[aria-label*="Read" i] path:not(:only-of-type):first-of-type,
+#main .message-out span[aria-label*="Seen" i] path:not(:only-of-type):first-of-type,
+#main .message-out span[aria-label*="خوانده"] path:not(:only-of-type):first-of-type,
+#main .message-out svg[aria-label*="Read" i] path:not(:only-of-type):first-of-type,
+#main .message-out svg[aria-label*="Seen" i] path:not(:only-of-type):first-of-type,
+#main .message-out [data-testid="msg-dblcheck"] path[fill="#53bdeb"]:not(:only-of-type):first-of-type,
+#main .message-out [data-testid="msg-dblcheck"] path[fill="#0ea5e9"]:not(:only-of-type):first-of-type,
+#main .message-out [data-testid="msg-dblcheck"] path[fill="#34d399"]:not(:only-of-type):first-of-type {
+  fill: #ea580c !important;
+  color: #ea580c !important;
 }
-[data-icon="msg-dblcheck"][aria-label*="read" i] svg path:not(:only-of-type):last-of-type,
-[data-testid="msg-dblcheck"][aria-label*="read" i] svg path:not(:only-of-type):last-of-type,
-[data-icon="msg-dblcheck-ack"] svg path:not(:only-of-type):last-of-type,
-[data-testid="msg-dblcheck-ack"] svg path:not(:only-of-type):last-of-type,
-.message-out span[aria-label*="Read" i] svg path:not(:only-of-type):last-of-type,
-.message-out span[aria-label*="Seen" i] svg path:not(:only-of-type):last-of-type,
-.message-out svg[aria-label*="Read" i] path:not(:only-of-type):last-of-type,
-.message-out svg[aria-label*="Seen" i] path:not(:only-of-type):last-of-type {
-  fill: #10b981 !important;
-  color: #10b981 !important;
+/* Read icon paths — tick 2 (right) */
+#main .message-out [data-icon="msg-dblcheck-ack"] path:not(:only-of-type):last-of-type,
+#main .message-out [data-testid="msg-dblcheck-ack"] path:not(:only-of-type):last-of-type,
+#main .message-out [data-icon="msg-dblcheck"][aria-label*="read" i] path:not(:only-of-type):last-of-type,
+#main .message-out [data-testid="msg-dblcheck"][aria-label*="read" i] path:not(:only-of-type):last-of-type,
+#main .message-out [data-icon="msg-dblcheck"][aria-label*="خوانده"] path:not(:only-of-type):last-of-type,
+#main .message-out [data-testid="msg-dblcheck"][aria-label*="خوانده"] path:not(:only-of-type):last-of-type,
+#main .message-out span[aria-label*="Read" i] path:not(:only-of-type):last-of-type,
+#main .message-out span[aria-label*="Seen" i] path:not(:only-of-type):last-of-type,
+#main .message-out span[aria-label*="خوانده"] path:not(:only-of-type):last-of-type,
+#main .message-out svg[aria-label*="Read" i] path:not(:only-of-type):last-of-type,
+#main .message-out svg[aria-label*="Seen" i] path:not(:only-of-type):last-of-type,
+#main .message-out [data-testid="msg-dblcheck"] path[fill="#53bdeb"]:not(:only-of-type):last-of-type,
+#main .message-out [data-testid="msg-dblcheck"] path[fill="#0ea5e9"]:not(:only-of-type):last-of-type,
+#main .message-out [data-testid="msg-dblcheck"] path[fill="#34d399"]:not(:only-of-type):last-of-type {
+  fill: #16a34a !important;
+  color: #16a34a !important;
 }
-[data-icon="msg-dblcheck"][aria-label*="read" i] svg path:only-of-type,
-[data-testid="msg-dblcheck"][aria-label*="read" i] svg path:only-of-type,
-[data-icon="msg-dblcheck-ack"] svg path:only-of-type,
-[data-testid="msg-dblcheck-ack"] svg path:only-of-type,
-.message-out span[aria-label*="Read" i] svg path:only-of-type,
-.message-out span[aria-label*="Seen" i] svg path:only-of-type,
-.message-out svg[aria-label*="Read" i] path:only-of-type,
-.message-out svg[aria-label*="Seen" i] path:only-of-type {
-  fill: url(#wg-tick-grad-light) #0284c7 !important;
+/* Single combined <path>: two-tone via the injected paint server (colour
+   after the url is the automatic fallback if the gradient is missing) */
+#main .message-out [data-icon="msg-dblcheck-ack"] path:only-of-type,
+#main .message-out [data-testid="msg-dblcheck-ack"] path:only-of-type,
+#main .message-out [data-icon="msg-dblcheck"][aria-label*="read" i] path:only-of-type,
+#main .message-out [data-testid="msg-dblcheck"][aria-label*="read" i] path:only-of-type,
+#main .message-out [data-icon="msg-dblcheck"][aria-label*="خوانده"] path:only-of-type,
+#main .message-out [data-testid="msg-dblcheck"][aria-label*="خوانده"] path:only-of-type,
+#main .message-out span[aria-label*="Read" i] path:only-of-type,
+#main .message-out span[aria-label*="Seen" i] path:only-of-type,
+#main .message-out span[aria-label*="خوانده"] path:only-of-type,
+#main .message-out svg[aria-label*="Read" i] path:only-of-type,
+#main .message-out svg[aria-label*="Seen" i] path:only-of-type,
+#main .message-out [data-testid="msg-dblcheck"] path[fill="#53bdeb"]:only-of-type,
+#main .message-out [data-testid="msg-dblcheck"] path[fill="#0ea5e9"]:only-of-type,
+#main .message-out [data-testid="msg-dblcheck"] path[fill="#34d399"]:only-of-type {
+  fill: url(#wg-tick-grad-light) #ea580c !important;
+  color: #ea580c !important;
 }

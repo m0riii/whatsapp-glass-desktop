@@ -1,7 +1,7 @@
 {
   "name": "whatsapp-glass-desktop",
   "productName": "WhatsApp Glass",
-  "version": "1.0.13",
+  "version": "1.0.14",
   "description": "CleanMyMac-inspired Windows desktop shell for official WhatsApp Web with Blue Light & Emerald Dark themes, multi-account tabs, tray badge, PIN lock, HD send helper, and built-in auto-updater.",
   "main": "main.js",
   "author": "Mori Jacobi <mori.jacobi@gmail.com>",
