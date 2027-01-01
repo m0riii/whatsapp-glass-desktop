@@ -15,8 +15,61 @@ const path = require("path");
 const fs = require("fs");
 
 const WA_URL = "https://web.whatsapp.com/";
-const CHROME_UA =
-  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+
+// v1.0.12 — build the Chrome UA from the Chromium that actually ships with the
+// bundled Electron, so the UA string and Client Hints (Sec-CH-UA) always agree
+// instead of a hardcoded version that goes stale on every Electron bump.
+const CHROME_MAJOR =
+  String((process.versions && process.versions.chrome) || "130.0.0.0").split(".")[0] ||
+  "130";
+const CHROME_UA = `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${CHROME_MAJOR}.0.0.0 Safari/537.36`;
+
+// v1.0.12 — single source of truth for the permissions WhatsApp Web is allowed
+// to use. "persistent-storage" (Blink DURABLE_STORAGE) was missing before, so
+// storage-bucket persistence requests were denied by this app and WhatsApp Web
+// logged: [storage] storage bucket persistence denied (aquire-persistent-storage-denied)
+const ALLOWED_PERMISSIONS = new Set([
+  "notifications",
+  "media",
+  "audioCapture",
+  "videoCapture",
+  "clipboard-read",
+  "clipboard-sanitized-write",
+  "fullscreen",
+  "persistent-storage",
+  "storage-access"
+]);
+
+function isWhatsAppOrigin(value) {
+  if (!value) return false;
+  try {
+    const u = new URL(String(value));
+    return (
+      u.protocol === "https:" &&
+      (u.hostname === "web.whatsapp.com" || u.hostname.endsWith(".whatsapp.com"))
+    );
+  } catch (e) {
+    return false;
+  }
+}
+
+// v1.0.12 — allow an allowlisted permission only for WhatsApp's own pages.
+// Chromium sometimes runs internal permission checks (storage-persistence,
+// notifications, ...) with no origin at all or with a null webContents; those
+// belong to this WhatsApp-only session and must stay allowed.
+function isTrustedPermissionSource(webContents, origins) {
+  const explicit = (origins || []).filter(
+    (o) => typeof o === "string" && o.trim().length > 0
+  );
+  if (explicit.length === 0) return true;
+  if (explicit.some((o) => isWhatsAppOrigin(o))) return true;
+  try {
+    if (webContents && !webContents.isDestroyed() && isWhatsAppOrigin(webContents.getURL())) {
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
 
 const RAIL_WIDTH = 228;
 const TOPBAR_HEIGHT = 44;
@@ -403,17 +456,21 @@ function createAccountView(acc) {
 
   const ses = session.fromPartition(acc.partition);
   ses.setUserAgent(CHROME_UA);
-  ses.setPermissionRequestHandler((_wc, permission, callback) => {
-    const allowed = new Set([
-      "notifications",
-      "media",
-      "audioCapture",
-      "videoCapture",
-      "clipboard-read",
-      "clipboard-sanitized-write",
-      "fullscreen"
-    ]);
-    callback(allowed.has(permission));
+  ses.setPermissionRequestHandler((webContents, permission, callback, details) => {
+    const requestingUrl =
+      details && typeof details.requestingUrl === "string" ? details.requestingUrl : "";
+    const granted =
+      ALLOWED_PERMISSIONS.has(permission) &&
+      isTrustedPermissionSource(webContents, [requestingUrl]);
+    callback(granted);
+  });
+  ses.setPermissionCheckHandler((webContents, permission, requestingOrigin, details) => {
+    if (!ALLOWED_PERMISSIONS.has(permission)) return false;
+    const origins = [requestingOrigin];
+    if (details && typeof details.requestingUrl === "string") {
+      origins.push(details.requestingUrl);
+    }
+    return isTrustedPermissionSource(webContents, origins);
   });
 
   const view = new BrowserView({
